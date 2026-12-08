@@ -23,6 +23,7 @@
 #define MODULE_PROP "/data/adb/modules/playintegrityfix/module.prop"
 #define DEFAULT_PIF "/data/adb/modules/playintegrityfix/pif.prop"
 #define CUSTOM_PIF "/data/adb/pif.prop"
+#define SCRIPT_ONLY_FLAG "/data/adb/pif_script_only"
 
 #define VENDING_PACKAGE "com.android.vending"
 #define DROIDGUARD_PACKAGE "com.google.android.gms.unstable"
@@ -401,10 +402,13 @@ bool requestPayload(int fd) {
 void companion(int fd) {
     applySocketTimeout(fd);
 
-    bool ok = verifyModule(MODULE_PROP, MODULE_PROP_CHECKSUM_HEX);
     uint8_t command = 0;
-    ok = ok && readExact(fd, &command, sizeof(command));
+    bool ok = readExact(fd, &command, sizeof(command));
     ok = ok && command == COMMAND_LOAD_PAYLOAD;
+    if (ok && access(SCRIPT_ONLY_FLAG, F_OK) == 0) {
+        ok = false;
+    }
+    ok = ok && verifyModule(MODULE_PROP, MODULE_PROP_CHECKSUM_HEX);
 
     std::vector<uint8_t> propBytes;
     std::vector<uint8_t> dexBytes;
@@ -455,11 +459,6 @@ public:
         gDexBytes.clear();
 
         if (!args) {
-            api->setOption(DLCLOSE_MODULE_LIBRARY);
-            return;
-        }
-
-        if (access("/data/adb/pif_script_only", F_OK) == 0) {
             api->setOption(DLCLOSE_MODULE_LIBRARY);
             return;
         }
