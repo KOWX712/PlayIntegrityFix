@@ -184,7 +184,7 @@ bool parseMappings(std::vector<Mapping> &mappings, const Config &config) {
 }
 
 Mapping *mappingFor(State &state, const prop_info *info) {
-    const uintptr_t address = reinterpret_cast<uintptr_t>(info);
+    const auto address = reinterpret_cast<uintptr_t>(info);
     for (auto &mapping : state.mappings) {
         if (address >= mapping.start && address + sizeof(InlinePropertyInfo) <= mapping.end) {
             return &mapping;
@@ -265,8 +265,8 @@ void enumerateProperty(void *cookie, const char *name, const char *value, uint32
                    .value = replacement};
     if ((serial & kLongPropertyFlag) != 0) {
         LOGE("[PROP-VIRT] %s is long-encoded; demoting to inline", name);
-        const uintptr_t infoAddr = reinterpret_cast<uintptr_t>(info);
-        const uintptr_t valueAddr = reinterpret_cast<uintptr_t>(value);
+        const auto infoAddr = reinterpret_cast<uintptr_t>(info);
+        const auto valueAddr = reinterpret_cast<uintptr_t>(value);
         if (valueAddr >= infoAddr + sizeof(InlinePropertyInfo)) {
             entry.wasLong = true;
             entry.longOffset = valueAddr - infoAddr;
@@ -350,7 +350,7 @@ bool applyOverride(const Mapping &mapping, const Override &override) {
                override.longLen + 1);
     }
 
-    const uint32_t len = static_cast<uint32_t>(override.value.size());
+    const auto len = static_cast<uint32_t>(override.value.size());
     const uint32_t oldSerial = __atomic_load_n(&info->serial, __ATOMIC_RELAXED);
     const uint32_t serialDirty = oldSerial | 1U;
     __atomic_store_n(&info->serial, serialDirty, __ATOMIC_RELAXED);

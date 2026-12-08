@@ -1,31 +1,70 @@
 @file:Suppress("UnstableApiUsage")
 
-import java.util.zip.CRC32
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
 }
 
-tasks.register("generateModulePropChecksum") {
-    description = "Generate Module Checksum"
+tasks.register("generateModulePropHeader") {
+    description = "Generate Module Prop Metadata Header"
     val propFile = project.rootDir.resolve("module/module.prop")
-    val checksumHeader = project.projectDir.resolve("src/main/cpp/checksum.h")
+    val outputHeader = project.projectDir.resolve("src/main/cpp/module_prop_meta.hpp")
+
+    inputs.file(propFile)
+    outputs.file(outputHeader)
 
     doLast {
-        val bytes = propFile.readBytes()
-        val crc = CRC32()
-        crc.update(bytes)
-        val checksum = crc.value
-        val hex = checksum.toString(16)
-        checksumHeader.writeText("""
+        val props = Properties().apply {
+            propFile.bufferedReader(Charsets.UTF_8).use(::load)
+        }
+
+        fun requireProp(key: String): String = props.getProperty(key)?.trim() ?: error("'$key' not found in ${propFile.absolutePath}")
+
+        fun escapeCpp(value: String): String = buildString(value.length) {
+            for (ch in value) {
+                when (ch) {
+                    '\\' -> append("\\\\")
+                    '"' -> append("\\\"")
+                    '\n' -> append("\\n")
+                    '\r' -> append("\\r")
+                    '\t' -> append("\\t")
+                    else -> append(ch)
+                }
+            }
+        }
+
+        val id = escapeCpp(requireProp("id"))
+        val name = escapeCpp(requireProp("name"))
+        val version = escapeCpp(requireProp("version"))
+        val versionCode = escapeCpp(requireProp("versionCode"))
+        val author = escapeCpp(requireProp("author"))
+        val defaultDescription = escapeCpp(requireProp("description"))
+        val updateJson = escapeCpp(props.getProperty("updateJson")?.trim().orEmpty())
+
+        outputHeader.writeText(
+            """
             #pragma once
-            #define MODULE_PROP_CHECKSUM_HEX "$hex"
-        """.trimIndent())
+
+            #include <string_view>
+
+            namespace pif::module_prop_meta {
+                inline constexpr std::string_view kId = "$id";
+                inline constexpr std::string_view kName = "$name";
+                inline constexpr std::string_view kVersion = "$version";
+                inline constexpr std::string_view kVersionCode = "$versionCode";
+                inline constexpr std::string_view kAuthor = "$author";
+                inline constexpr std::string_view kDefaultDescription = "$defaultDescription";
+                inline constexpr std::string_view kUpdateJson = "$updateJson";
+            }
+            """.trimIndent() + "\n",
+            Charsets.UTF_8
+        )
     }
 }
 
 tasks.named("preBuild") {
-    dependsOn("generateModulePropChecksum")
+    dependsOn("generateModulePropHeader")
 }
 
 android {

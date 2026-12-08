@@ -10,7 +10,6 @@ import FilterGroup from './components/FilterGroup'
 import SwitchItem from './components/SwitchItem'
 import TerminalView from './components/Terminal'
 import Layout from './components/Layout'
-import WarningDialog from './components/dialog/WarningDialog'
 import FetchDialog from './components/dialog/FetchDialog'
 import HelpDialog from './components/dialog/HelpDialog'
 import type { MdDialog } from '@material/web/dialog/dialog.js'
@@ -32,7 +31,6 @@ export default function App() {
   const [securityPatch, setSecurityPatch] = useState({ supported: false, enabled: false })
   const [scriptOnly, setScriptOnly] = useState(false)
   const [shellRunning, setShellRunning] = useState(terminal.shellRunning)
-  const [showWarning, setShowWarning] = useState(false)
   const [deviceListError, setDeviceListError] = useState(false)
 
   const deviceDialogRef = useRef<MdDialog | null>(null)
@@ -80,12 +78,6 @@ export default function App() {
       if (modelVal) {
         initialDeviceRef.current = String(modelVal)
       }
-
-      // Tampered check
-      try {
-        const tampered = await Cli.checkTampered()
-        if (tampered) setShowWarning(true)
-      } catch { /* ignore */ }
 
       // Auto security patch
       try {
@@ -263,9 +255,6 @@ export default function App() {
       <TerminalView key={translationRev} terminal={terminal} />
 
       {/* Dialogs */}
-      {showWarning && (
-        <WarningDialog />
-      )}
       <FetchDialog
         dialogRef={el => { deviceDialogRef.current = el }}
         devices={devices}

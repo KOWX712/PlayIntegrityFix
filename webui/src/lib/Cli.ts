@@ -14,11 +14,6 @@ export class Cli {
     return ''
   }
 
-  static async checkTampered(): Promise<boolean> {
-    const { errno } = await exec(`grep -q 'tampered' ${MODDIR}/module.prop`)
-    return errno === 0
-  }
-
   static async checkPropDate(): Promise<string> {
     const result = await exec(`
       prop_date="$(grep "^SECURITY_PATCH=" ${PIF_PROP_CUSTOM_PATH} ${PIF_PROP_DEFAULT_PATH} 2>/dev/null | cut -d'=' -f2 | head -n 1)"

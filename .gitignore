@@ -12,5 +12,5 @@ local.properties
 *.so
 *.zip
 .vscode
-checksum.h
+module_prop_meta.hpp
 module/webroot
