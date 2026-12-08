@@ -1,5 +1,5 @@
 [versions]
-agp = "9.4.1"
+agp = "9.5.3"
 cxx = "30.0.16248370"
 hiddenapibypass = "6.2"
 
