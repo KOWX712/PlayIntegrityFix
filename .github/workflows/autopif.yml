@@ -1,0 +1,37 @@
+name: autopif
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/autopif.yml'
+      - '.github/scripts/autopif.sh'
+      - '.github/scripts/purge.sh'
+
+jobs:
+  update_device_data:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 1
+        ref: bot
+
+    - name: Update device props and list
+      run: ./.github/scripts/autopif.sh
+
+    - name: Commit and Push
+      run: |
+        git config --global user.email "github-actions[bot]@users.noreply.github.com"
+        git config --global user.name "github-actions[bot]"
+
+        git add device_prop/. device_list.json
+        if git diff --cached --quiet; then
+          echo "No changes to commit"
+        else
+          git commit -m "update device list" && git push
+
+          # purge jsdelivr cache after update
+          ./.github/scripts/purge.sh
+        fi

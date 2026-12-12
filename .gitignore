@@ -1,5 +1,10 @@
 *
 !.gitignore
+!.github/
+!.github/workflows/
+!.github/workflows/autopif.yml
+!.github/scripts/
+!.github/scripts/*.sh
 !device_list.json
 !device_prop/
 !device_prop/*
