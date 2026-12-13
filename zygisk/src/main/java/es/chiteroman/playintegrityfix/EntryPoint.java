@@ -1,5 +1,6 @@
 package es.chiteroman.playintegrityfix;
 
+import android.annotation.SuppressLint;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
@@ -21,7 +22,6 @@ import java.security.Provider;
 import java.security.Security;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 public final class EntryPoint {
     public static final String TAG = "PIF";
@@ -56,6 +56,7 @@ public final class EntryPoint {
             F7Xt
             """;
 
+    @SuppressLint("DiscouragedPrivateApi")
     private static void spoofProvider() {
         try {
             KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
@@ -92,10 +93,6 @@ public final class EntryPoint {
             Log.e(TAG, "Couldn't replace PackageInfoCreator: " + e);
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            HiddenApiBypass.addHiddenApiExemptions("Landroid/os/Parcel;", "Landroid/content/pm", "Landroid/app");
-        }
-
         try {
             Field cacheField = findField(PackageManager.class, "sPackageInfoCache");
             cacheField.setAccessible(true);
@@ -112,30 +109,45 @@ public final class EntryPoint {
             Field creatorsField = findField(Parcel.class, "mCreators");
             creatorsField.setAccessible(true);
             Map<?, ?> mCreators = (Map<?, ?>) creatorsField.get(null);
-            if (mCreators != null) mCreators.clear();
+            if (mCreators != null) {
+                synchronized (mCreators) {
+                    mCreators.clear();
+                }
+            }
         } catch (Exception e) {
             Log.e(TAG, "Couldn't clear Parcel mCreators: " + e);
         }
 
-        try {
-            Field creatorsField = findField(Parcel.class, "sPairedCreators");
-            creatorsField.setAccessible(true);
-            Map<?, ?> sPairedCreators = (Map<?, ?>) creatorsField.get(null);
-            if (sPairedCreators != null) sPairedCreators.clear();
-        } catch (Exception e) {
-            Log.e(TAG, "Couldn't clear Parcel sPairedCreators: " + e);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            try {
+                Field creatorsField = findField(Parcel.class, "sPairedCreators");
+                creatorsField.setAccessible(true);
+                Map<?, ?> sPairedCreators = (Map<?, ?>) creatorsField.get(null);
+                if (sPairedCreators != null) {
+                    synchronized (sPairedCreators) {
+                        sPairedCreators.clear();
+                    }
+                }
+            } catch (NoSuchFieldException e) {
+                Log.d(TAG, "Parcel sPairedCreators not found: " + e);
+            } catch (Exception e) {
+                Log.e(TAG, "Couldn't clear Parcel sPairedCreators: " + e);
+            }
         }
     }
 
-    private static Field findField(Class<?> currentClass, String fieldName) throws NoSuchFieldException {
-        while (currentClass != null && !currentClass.equals(Object.class)) {
+    private static Field findField(Class<?> clazz, String fieldName) throws NoSuchFieldException {
+        Class<?> current = clazz;
+        while (current != null && !current.equals(Object.class)) {
             try {
-                return currentClass.getDeclaredField(fieldName);
+                return current.getDeclaredField(fieldName);
             } catch (NoSuchFieldException e) {
-                currentClass = currentClass.getSuperclass();
+                current = current.getSuperclass();
             }
         }
-        throw new NoSuchFieldException("Field '" + fieldName + "' not found in class hierarchy of " + Objects.requireNonNull(currentClass).getName());
+        throw new NoSuchFieldException(
+                "Field '" + fieldName + "' not found in class hierarchy of " + (clazz != null ? clazz.getName() : "null")
+        );
     }
 
     private static Field getBuildField(String name) {
