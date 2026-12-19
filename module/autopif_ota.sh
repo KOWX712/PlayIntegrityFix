@@ -4,7 +4,7 @@ PATH=/data/adb/ap/bin:/data/adb/ksu/bin:/data/adb/magisk:/data/data/com.termux/f
 MODDIR=/data/adb/modules/playintegrityfix
 
 REPOSITORY="KOWX712/PlayIntegrityFix"
-BRANCH="inject_s"
+BRANCH="inject_rs"
 AUTOPIF_PATH="$BRANCH/module/autopif.sh"
 GITHUB_CDN="https://fastly.jsdelivr.net/gh/$REPOSITORY"
 GITHUB_RAW="https://raw.githubusercontent.com/$REPOSITORY"

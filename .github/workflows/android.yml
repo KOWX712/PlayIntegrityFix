@@ -2,15 +2,13 @@ name: Android CI
 
 on:
   push:
-    branches: inject_s
+    branches: inject_rs
     paths-ignore:
       - '**.md'
-      - '.github/workflows/autopif.yml'
   pull_request:
-    branches: inject_s
+    branches: inject_rs
     paths-ignore:
       - '**.md'
-      - '.github/workflows/autopif.yml'
   workflow_dispatch:
 
 jobs:
@@ -23,7 +21,7 @@ jobs:
       with:
         submodules: 'recursive'
         fetch-depth: 1
-        ref: inject_s
+        ref: inject_rs
 
     - name: Set up JDK
       uses: actions/setup-java@v6
@@ -63,6 +61,6 @@ jobs:
     - name: Upload CI module zip as artifact zip
       uses: actions/upload-artifact@v7
       with:
-        name: PlayIntegrityFix_${{ env.VERSION }}-inject-s_${{ github.run_number }}
+        name: PlayIntegrityFix_${{ env.VERSION }}-inject-rs_${{ github.run_number }}
         path: 'module/*'
         compression-level: 9

@@ -1,5 +1,5 @@
 export const REPOSITORY = 'KOWX712/PlayIntegrityFix'
-export const BRANCH = 'inject_s'
+export const BRANCH = 'inject_rs'
 export const MODDIR = '/data/adb/modules/playintegrityfix'
 
 export const PIF_PROP_DEFAULT_PATH = `${MODDIR}/pif.prop`

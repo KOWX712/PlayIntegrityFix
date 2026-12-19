@@ -6,32 +6,28 @@ This module tries to fix Play Integrity verdicts to get a valid attestation.
 
 This module is not made to hide root, nor to avoid detections in other apps. It only serves to pass Device verdict in the Play Integrity tests and certify your device.
 
-## Tutorial
+## Pre-requisites
 
 You will need root and Zygisk. Enable Magisk's built-in Zygisk or use [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) / [NeoZygisk](https://github.com/JingMatrix/NeoZygisk) / [ReZygisk](https://github.com/PerformanC/ReZygisk).
 
 ## Options
 
-- **spoofBuild**: spoof fingerprint field, enabled by default.
+- **spoofBuild**: spoof fingerprint fields, enabled by default.
 - **spoofProvider**: custom keystore provider, enable when not using [TrickyStore](https://github.com/5ec1cff/TrickyStore) or [TEESimulator](https://github.com/JingMatrix/TEESimulator).
 - **spoofProps**: spoof prop when gms read from system prop, enabled by default.
 - **spoofSignature**: spoof rom signature, enable when your rom is signed by testkey. You can check your rom signature by running this command in terminal.
   ```sh
   unzip -l /system/etc/security/otacerts.zip | grep -oE "testkey|releasekey"
   ```
-- **spoofVendingSdk**: spoof sdk version to 32 to Play Store if your device runs Android 13 or higher, this option will not take effect if your device is running Android 12 or lower.
-  - Known issue: 
-    - Back gesture/nav button from within the Play Store exits directly to homescreen for all
-    - Blank account sign-in status and broken app updates for ROMs A14+
-    - Incorrect app variants may be served for all
-    - Full Play Store crashes for some setups
-  - pixel_beta fingerprint can no longer get device verdict even on legacy check, so enabling this option won't help you to get device verdict anymore.
+
+- Full configuration check [CONFIGURATION](./docs/CONFIGURATION.md) guide.
 
 ## Variety
 
 - **inject-vending**: Based on the official inject branch, with the added spoofVendingSdk option.
 - **inject-manual**: Based on inject-vending, with auto config (detect TrickyStore and ROM signature) removed.
 - **inject-s**: Based on inject-manual, lightweight since it dropped the JSON format (pif.json -> pif.prop).
+- **inject-rs**: A re-implementation in Rust.
 
 > [!NOTE]
 > **inject-vending** and **inject-manual** branches are discontinued, but the branches will not be removed.

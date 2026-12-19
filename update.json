@@ -1,6 +1,6 @@
 {
     "version": "v4.10",
     "versionCode": 4100,
-    "zipUrl": "https://github.com/KOWX712/PlayIntegrityFix/releases/download/v4.10-inject-s/PlayIntegrityFix_v4.10-inject-s.zip",
-    "changelog": "https://raw.githubusercontent.com/KOWX712/PlayIntegrityFix/inject_s/CHANGELOG.md"
+    "zipUrl": "https://github.com/KOWX712/PlayIntegrityFix/releases/download/v4.10-inject-rs/PlayIntegrityFix_v4.10-inject-rs.zip",
+    "changelog": "https://raw.githubusercontent.com/KOWX712/PlayIntegrityFix/inject_rs/CHANGELOG.md"
 }
