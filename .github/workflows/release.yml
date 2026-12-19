@@ -1,0 +1,113 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+env:
+  TARGET_BRANCH: inject_rs
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      on_branch: ${{ steps.branch.outputs.on_branch }}
+
+    steps:
+    - name: Check out
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        fetch-tags: true
+
+    - name: Verify tag belongs to target branch
+      id: branch
+      run: |
+        git fetch origin "$TARGET_BRANCH"
+        if git merge-base --is-ancestor "$GITHUB_SHA" "origin/$TARGET_BRANCH"; then
+          echo "on_branch=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "Tag $GITHUB_REF_NAME ($GITHUB_SHA) is not on branch $TARGET_BRANCH; skipping release."
+          echo "on_branch=false" >> "$GITHUB_OUTPUT"
+        fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.on_branch == 'true'
+    uses: ./.github/workflows/android.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: publish-release-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+
+    steps:
+    - name: Check out
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        fetch-tags: true
+
+    - name: Download release module zip
+      uses: actions/download-artifact@v8
+      with:
+        name: ${{ needs.build.outputs.release_zip_name }}
+        path: release-assets
+
+    - name: Download release-log module zip
+      uses: actions/download-artifact@v8
+      with:
+        name: ${{ needs.build.outputs.log_zip_name }}
+        path: release-assets
+
+    - name: Extract changelog title and body
+      id: changelog
+      run: |
+        ADDED=$(git show --format="" -U0 "$GITHUB_SHA" -- CHANGELOG.md | grep -E '^\+[^+]' | sed 's/^+//')
+        RELEASE_TITLE=$(printf '%s\n' "$ADDED" | grep -m1 '^#' | sed 's/^#\+ *//')
+        printf '%s\n' "$ADDED" | grep '^-' > release_notes.md
+        echo "title=$RELEASE_TITLE" >> "$GITHUB_OUTPUT"
+
+    - name: Create GitHub Release
+      uses: softprops/action-gh-release@v3
+      with:
+        name: ${{ steps.changelog.outputs.title }}
+        body_path: release_notes.md
+        fail_on_unmatched_files: true
+        files: |
+          release-assets/${{ needs.build.outputs.release_zip_name }}
+          release-assets/${{ needs.build.outputs.log_zip_name }}
+
+    - name: Update update.json
+      env:
+        VERSION: ${{ needs.build.outputs.version }}
+        VERSION_CODE: ${{ needs.build.outputs.version_code }}
+        RELEASE_ZIP_NAME: ${{ needs.build.outputs.release_zip_name }}
+      run: |
+        ZIP_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/${RELEASE_ZIP_NAME}"
+        CHANGELOG_URL="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${TARGET_BRANCH}/CHANGELOG.md"
+
+        jq --indent 4 \
+          --arg version "$VERSION" \
+          --argjson versionCode "$VERSION_CODE" \
+          --arg zipUrl "$ZIP_URL" \
+          --arg changelog "$CHANGELOG_URL" \
+          '.version = $version | .versionCode = $versionCode | .zipUrl = $zipUrl | .changelog = $changelog' \
+          update.json > update.json.tmp
+        mv update.json.tmp update.json
+
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add update.json
+        if ! git diff --cached --quiet; then
+          git commit -m "chore: update update.json for ${VERSION}"
+          git push origin "HEAD:${TARGET_BRANCH}"
+        fi
+
+    - name: Purge jsDelivr CDN cache
+      run: curl -s "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${TARGET_BRANCH}/update.json"

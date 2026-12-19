@@ -12,6 +12,20 @@ on:
       - '**.md'
       - 'update.json'
   workflow_dispatch:
+  workflow_call:
+    outputs:
+      version:
+        description: Resolved module version tag
+        value: ${{ jobs.build.outputs.version }}
+      version_code:
+        description: Resolved module versionCode
+        value: ${{ jobs.build.outputs.version_code }}
+      release_zip_name:
+        description: Release ZIP filename / artifact name
+        value: ${{ jobs.build.outputs.release_zip_name }}
+      log_zip_name:
+        description: Release-log ZIP filename / artifact name
+        value: ${{ jobs.build.outputs.log_zip_name }}
 
 jobs:
   build:
