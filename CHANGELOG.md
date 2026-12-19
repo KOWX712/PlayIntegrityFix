@@ -2,11 +2,17 @@
 
 Play Integrity Fix [INJECT] - fork by KOWX712
 
-## v4.9
+## inject-s v4.10
+
+- Fix WebUI GitHub fetch cached result
+- Fix script only mode
+- New dynamic module.prop
+
+## inject-s v4.9
 
 - Fix spoofProps.
 
-## v4.8
+## inject-s v4.8
 
 - Fix WebUI failed to save config.
 - Fix auto security patch trigger.
@@ -14,32 +20,32 @@ Play Integrity Fix [INJECT] - fork by KOWX712
 - Add x86_64 support.
 - Fix some other known issues.
 
-## v4.7
+## inject-s v4.7
 
 - Fix resetprop command for KernelSU.
 - Rework WebUI, use cdn approach to fetch GitHub resource to avoid `429 too many request`.
 
-## v4.6
+## inject-s v4.6
 
 - Android 17 support.
 - Improve method to find Zygisk provider module
 - WebUI new language: Polish (@marcinmajsc, #12)
 
-## v4.5
+## inject-s v4.5
 
 - Inline inject logic and stream payload over companion to avoid detection.
 - Support resetprop compact.
 - WebUI new language: Traditional Chinese (@mattchengg, #3), Turkish (@DogancanYr, #4), Indonesian (@yourbestregard, #5), Arabic (@ZG089, #6).
 - Minor overall optimization.
 
-## v4.4
+## inject-s v4.4
 
 - New WebUI interface, built-in help menu, rewrite with [Material Web Component](https://material-web.dev).
 - New Fetch pif.prop via GitHub feature, exclusive for WebUI, not relying on curl/wget but using fetch api from browser.
 - WebUI localization support, view [GUIDE.md](https://github.com/KOWX712/PlayIntegrityFix/blob/inject_s/webui/public/locales/GUIDE.md).
 - Proper fix for zygisk cxa_atexit detection via [GitHub@5ec1cff/local_cxa_atexit_finalize_impl](https://github.com/5ec1cff/local_cxa_atexit_finalize_impl).
 
-## v4.3
+## inject-s v4.3
 
 - Drop preview option
 - Hide debug option in WebUI
@@ -49,11 +55,11 @@ Play Integrity Fix [INJECT] - fork by KOWX712
 - WebUI: select device option - choose model that will be fetched
 - WebUI: update color scheme, improved UI
 
-## v4.2
+## inject-s v4.2
 
 - Fixed crash.
 
-## v4.1
+## inject-s v4.1
 
 - Update fingerprint.
 - Migrate from json to prop (pif.json -> pif.prop) for more optimized binary size.
