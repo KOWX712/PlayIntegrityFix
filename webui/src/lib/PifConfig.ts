@@ -3,7 +3,7 @@ import type { PifPropMap } from '../types'
 import { GITHUB_CDN, GITHUB_RAW, GITHUB_MIRROR, BRANCH, PIF_PROP_DEFAULT_PATH, PIF_PROP_CUSTOM_PATH } from '../constant'
 import { spoofConfig } from '../data/spoofConfig'
 import { fallbackFetch } from './fetch'
-import { File } from './File'
+import { file } from './file'
 import { Terminal } from './Terminal'
 import { PROP } from './PROP'
 
@@ -61,7 +61,7 @@ export class PifConfig {
       this.#config = { ...this.#config, ...newMap }
     }
     const mergedProp = PROP.stringify(this.#config)
-    await File.write(PIF_PROP_CUSTOM_PATH, mergedProp)
+    await file.write(PIF_PROP_CUSTOM_PATH, mergedProp)
   }
 
   /**
@@ -87,10 +87,10 @@ export class PifConfig {
 
   async #loadFromFile(): Promise<PifPropMap> {
     let content: string
-    if (await File.exist(PIF_PROP_CUSTOM_PATH)) {
-      content = await File.read(PIF_PROP_CUSTOM_PATH)
+    if (await file.exist(PIF_PROP_CUSTOM_PATH)) {
+      content = await file.read(PIF_PROP_CUSTOM_PATH)
     } else {
-      content = await File.read(PIF_PROP_DEFAULT_PATH)
+      content = await file.read(PIF_PROP_DEFAULT_PATH)
     }
     const map = PROP.parse(content)
     // Ensure all spoofConfig fields exist, default to false if missing
@@ -111,9 +111,9 @@ export class PifConfig {
         `${GITHUB_MIRROR}/${BRANCH}/${filePath}`,
       ], { cache: 'reload' })).text()
       const pifProp = text.trim()
-      await File.write(PIF_PROP_DEFAULT_PATH, pifProp)
-      if (await File.exist(PIF_PROP_CUSTOM_PATH)) {
-        await File.delete(PIF_PROP_CUSTOM_PATH)
+      await file.write(PIF_PROP_DEFAULT_PATH, pifProp)
+      if (await file.exist(PIF_PROP_CUSTOM_PATH)) {
+        await file.delete(PIF_PROP_CUSTOM_PATH)
       }
       this.#config = PROP.parse(pifProp)
       this.#terminal.output('[+] ' + i18n.t('output_reset_pif_prop'))

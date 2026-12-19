@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { i18n } from './lib/I18n'
 import { Cli } from './lib/Cli'
-import { File } from './lib/File'
+import { file } from './lib/file'
 import { Terminal } from './lib/Terminal'
 import { PifConfig } from './lib/PifConfig'
 import { Update } from './lib/Update'
@@ -81,18 +81,18 @@ export default function App() {
 
       // Auto security patch
       try {
-        const tsDir = await File.isDirectory('/data/adb/modules/tricky_store')
-        const tsDisabled = await File.exist('/data/adb/modules/tricky_store/disable')
+        const tsDir = await file.isDirectory('/data/adb/modules/tricky_store')
+        const tsDisabled = await file.exist('/data/adb/modules/tricky_store/disable')
         const supported = tsDir && !tsDisabled
-        const enabled = supported && await File.exist(AUTO_SECURITY_PATCH_FLAG)
+        const enabled = supported && await file.exist(AUTO_SECURITY_PATCH_FLAG)
 
         setSecurityPatch({ supported, enabled })
-        if (!supported) await File.delete(AUTO_SECURITY_PATCH_FLAG).catch(() => {})
+        if (!supported) await file.delete(AUTO_SECURITY_PATCH_FLAG).catch(() => {})
       } catch { /* ignore */ }
 
       // Script only
       try {
-        const so = await File.exist(SCRIPT_ONLY_FLAG)
+        const so = await file.exist(SCRIPT_ONLY_FLAG)
         setScriptOnly(so)
         if (so) terminal.setShellRunning(true)
       } catch { /* ignore */ }
@@ -200,12 +200,12 @@ export default function App() {
   const handleScriptOnlyToggle = useCallback(async (enabled: boolean) => {
     try {
       if (enabled) {
-        await File.createFile(SCRIPT_ONLY_FLAG)
+        await file.createFile(SCRIPT_ONLY_FLAG)
       } else {
-        await File.delete(SCRIPT_ONLY_FLAG)
+        await file.delete(SCRIPT_ONLY_FLAG)
       }
       Cli.killGms()
-      const isEnabled = await File.exist(SCRIPT_ONLY_FLAG)
+      const isEnabled = await file.exist(SCRIPT_ONLY_FLAG)
       setScriptOnly(isEnabled)
       terminal.setShellRunning(isEnabled)
       terminal.output(`[+] ${isEnabled ? i18n.t('output_enabled') : i18n.t('output_disabled')} script only mode.`)
