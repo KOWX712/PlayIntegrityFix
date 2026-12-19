@@ -2,6 +2,9 @@
 
 PATH=/data/adb/ap/bin:/data/adb/ksu/bin:/data/adb/magisk:/data/data/com.termux/files/usr/bin:$PATH
 MODDIR=/data/adb/modules/playintegrityfix
+CONFIG_DIR=/data/adb/modules_config/playintegrityfix
+PIF_PROP="$CONFIG_DIR/pif.prop"
+SYNC_SEC_PATCH_FLAG="$CONFIG_DIR/sync_security_patch"
 version=$(grep "^version=" $MODDIR/module.prop | sed 's/version=//g')
 
 . $MODDIR/common_func.sh
@@ -129,52 +132,28 @@ case $DEVICE in
 	*) DEVICE_INITIAL_SDK_INT=37;;
 esac
 
-# Preserve previous setting
-pifProp="$MODDIR/pif.prop"
-[ -f "/data/adb/pif.prop" ] && pifProp="/data/adb/pif.prop"
-spoofConfig="spoofBuild spoofProps spoofProvider spoofSignature spoofVendingBuild spoofVendingSdk DEBUG"
-for config in $spoofConfig; do
-	if grep -q "$config=true" "$pifProp"; then
-		eval "$config=true"
-	else
-		eval "$config=false"
-	fi
-done
-
 echo "- Dumping values to pif.prop ..."
 echo ""
-cat <<EOF | tee pif.prop
+mkdir -p "$CONFIG_DIR"
+cat <<EOF | tee "$TEMPDIR/pif.prop"
 FINGERPRINT=$FINGERPRINT
 MANUFACTURER=Google
 MODEL=$MODEL
 SECURITY_PATCH=$SECURITY_PATCH
 DEVICE_INITIAL_SDK_INT=$DEVICE_INITIAL_SDK_INT
-spoofBuild=$spoofBuild
-spoofProps=$spoofProps
-spoofProvider=$spoofProvider
-spoofSignature=$spoofSignature
-spoofVendingBuild=$spoofVendingBuild
-spoofVendingSdk=$spoofVendingSdk
-DEBUG=$DEBUG
 EOF
 
-cat "$TEMPDIR/pif.prop" > /data/adb/pif.prop
+cp "$TEMPDIR/pif.prop" "$PIF_PROP.tmp"
+chmod 644 "$PIF_PROP.tmp"
+mv -f "$PIF_PROP.tmp" "$PIF_PROP"
 echo ""
-echo "- new pif.prop saved to /data/adb/pif.prop"
+echo "- new pif.prop saved to $PIF_PROP"
 
-if [ -e "/data/adb/tricky_store/pif_auto_security_patch" ]; then
+if [ -e "$SYNC_SEC_PATCH_FLAG" ]; then
 	sh "$MODDIR/security_patch.sh"
-else
-	rm -f $MODDIR/system.prop
 fi
 
-echo "- Cleaning up ..."
 rm -rf "$TEMPDIR"
-
-for i in $(busybox pidof com.google.android.gms.unstable com.android.vending); do
-	echo "- Killing pid $i"
-	kill -9 "$i"
-done
 
 echo "- Done!"
 sleep_pause

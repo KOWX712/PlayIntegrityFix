@@ -49,6 +49,13 @@ if [ -d "$SNFix" ]; then
     touch "$SNFix"/remove
 fi
 
+# PlayIntegrityFork conflict
+PIFork="/data/adb/modules/playintegrityfork"
+if [ -d "$PIFork" ]; then
+    ui_print "! PlayIntegrityFork conflict detected, disabling..."
+    touch "$PIFork/disable"
+fi
+
 # playcurl warn
 if [ -d "/data/adb/modules/playcurl" ]; then
     ui_print "! playcurl may overwrite fingerprint with invalid one, be careful!"
@@ -59,10 +66,19 @@ if [ -d "/data/adb/modules/MagiskHidePropsConf" ]; then
     ui_print "! WARNING, MagiskHidePropsConf module may cause issues with PIF."
 fi
 
-# Preserve previous setting
-if [ -f "/data/adb/modules/playintegrityfix/system.prop" ]; then
-    cp -af /data/adb/modules/playintegrityfix/system.prop "$MODPATH/system.prop"
-fi
+# Install default pif.prop & pif.config.prop to config directory if not present;
+# never keep either file in the module directory.
+CONFIG_DIR="/data/adb/modules_config/playintegrityfix"
+mkdir -p "$CONFIG_DIR"
+for cfg in pif.prop pif.config.prop; do
+    if [ ! -f "$CONFIG_DIR/$cfg" ] && [ -f "$MODPATH/$cfg" ]; then
+        mv -f "$MODPATH/$cfg" "$CONFIG_DIR/$cfg"
+    else
+        rm -f "$MODPATH/$cfg"
+    fi
+done
+
+cp "$MODPATH/module.prop" "$MODPATH/module.prop.orig"
 
 # give exec perm to autopif.sh
 chmod +x "$MODPATH/autopif.sh"

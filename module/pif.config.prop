@@ -1,0 +1,6 @@
+com.google.android.gms.unstable.BUILD=true
+com.google.android.gms.unstable.PROP=true
+com.google.android.gms.unstable.PROVIDER=false
+com.google.android.gms.unstable.SIGNATURE=false
+com.android.vending.BUILD=true
+com.android.vending.PROP=true

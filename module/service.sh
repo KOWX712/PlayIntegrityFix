@@ -1,5 +1,12 @@
 MODPATH="${0%/*}"
+CLEANUP="/data/adb/service.d/.pif_cleanup.sh"
 . "$MODPATH"/common_func.sh
+
+if [ ! -f "$CLEANUP" ]; then
+  mkdir -p /data/adb/service.d
+  cat "$MODPATH/cleanup.sh" > "$CLEANUP"
+  chmod +x "$CLEANUP"
+fi
 
 # Conditional sensitive properties
 

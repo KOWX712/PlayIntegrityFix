@@ -3,18 +3,17 @@
 # Tricky Store Security Patch Util
 
 MODDIR="/data/adb/modules/playintegrityfix"
-AUTO_FLAG="/data/adb/tricky_store/pif_auto_security_patch"
+CONFIG_DIR="/data/adb/modules_config/playintegrityfix"
+AUTO_FLAG="$CONFIG_DIR/sync_security_patch"
+PIFPROP="$CONFIG_DIR/pif.prop"
+PIFCONFIG="$CONFIG_DIR/pif.config.prop"
 
 case "$1" in
-    --enable) touch "$AUTO_FLAG";;
+    --enable) mkdir -p "$CONFIG_DIR"; touch "$AUTO_FLAG";;
     --disable) rm -f "$AUTO_FLAG" "$MODDIR/system.prop"; exit;;
 esac
 
-if [ -f "/data/adb/pif.prop" ]; then
-    PIFPROP="/data/adb/pif.prop"
-elif [ -f "/data/adb/modules/playintegrityfix/pif.prop" ]; then
-    PIFPROP="/data/adb/modules/playintegrityfix/pif.prop"
-else
+if [ ! -f "$PIFPROP" ]; then
     echo "! No pif.prop found, aborting..."
     exit 1
 fi
@@ -34,7 +33,16 @@ else
 fi
 
 TARGET_FILE="/data/adb/tricky_store/$FILE_NAME"
-SECURITY_PATCH="$(grep "^SECURITY_PATCH=" "$PIFPROP" | cut -d= -f2)"
+SECURITY_PATCH=""
+if [ -f "$PIFCONFIG" ]; then
+    CFG_PATCH="$(grep "^SECURITY_PATCH=" "$PIFCONFIG" | tail -n 1 | cut -d= -f2 | cut -d'#' -f1 | tr -d ' \t\r')"
+    if [ -n "$CFG_PATCH" ] && [ "$CFG_PATCH" != "false" ]; then
+        SECURITY_PATCH="$CFG_PATCH"
+    fi
+fi
+if [ -z "$SECURITY_PATCH" ]; then
+    SECURITY_PATCH="$(grep "^SECURITY_PATCH=" "$PIFPROP" | tail -n 1 | cut -d= -f2 | cut -d'#' -f1 | tr -d ' \t\r')"
+fi
 SHORT_PATCH="$(echo "$SECURITY_PATCH" | awk -F- '{print $1 $2}')"
 
 # Some device might need `system=prop` to get integrity so we keep the previous behaviour
