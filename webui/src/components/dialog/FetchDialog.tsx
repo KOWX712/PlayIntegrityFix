@@ -1,79 +1,77 @@
-import { useRef, useCallback, useEffect } from 'react'
-import RadioItem from '../RadioItem'
+import { useCallback, useEffect, useRef } from 'react'
+import type { MdDialog, MdRadio } from '@material/web/all'
 import { setupDialogAnimation } from '../../hooks/useDialogAnimation'
-import { i18n } from '../../lib/I18n'
-import { Cli } from '../../lib/Cli'
-import { spoofConfig } from '../../data/spoofConfig'
-import type { MdDialog } from '@material/web/dialog/dialog.js'
+import { useI18n } from '../../hooks/useI18n'
+import { useNavigation } from '../../hooks/useNavigation'
 import type { DeviceInfo } from '../../types'
-import type { Update } from '../../lib/Update'
-import type { PifConfig } from '../../lib/PifConfig'
-import type { Terminal } from '../../lib/Terminal'
+import RadioItem from '../RadioItem'
 
 interface FetchDialogProps {
-  dialogRef: (el: MdDialog | null) => void
+  open: boolean
   devices: DeviceInfo[]
   selectedDevice: DeviceInfo | null
   error: boolean
   onDeviceSelect: (device: DeviceInfo | null) => void
-  updater: Update | null
-  pifConfig: PifConfig | null
-  terminal: Terminal
-  onConfigValuesChange: (values: Record<string, boolean>) => void
-  onDismiss?: () => void
+  onSelectGithub: (product: string) => void
+  onSelectAutopif: (model?: string | null, product?: string | null) => void
+  onClose: () => void
 }
 
+const DIALOG_KEY = 'dialog-fetch'
+
 export default function FetchDialog({
-  dialogRef,
+  open,
   devices,
   selectedDevice,
   error,
   onDeviceSelect,
-  updater,
-  pifConfig,
-  onConfigValuesChange,
-  onDismiss,
+  onSelectGithub,
+  onSelectAutopif,
+  onClose,
 }: FetchDialogProps) {
-  const t = (key: string, fallback?: string, ...args: (string | number)[]) => i18n.t(key, fallback, ...args)
-  const localDialogRef = useRef<MdDialog | null>(null)
+  const dialogRef = useRef<MdDialog | null>(null)
+  const { pushDialog, consumeDialog } = useNavigation()
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
 
   useEffect(() => {
-    if (localDialogRef.current) setupDialogAnimation(localDialogRef.current)
-  }, [])
-
-  const handleDialogClose = useCallback(() => {
-    onDismiss?.()
-  }, [onDismiss])
-
-  useEffect(() => {
-    const el = localDialogRef.current
+    const el = dialogRef.current
     if (!el) return
-    el.addEventListener('close', handleDialogClose)
-    return () => el.removeEventListener('close', handleDialogClose)
-  }, [handleDialogClose])
+    setupDialogAnimation(el)
+    const handleClose = () => {
+      consumeDialog(DIALOG_KEY)
+    }
+    const handleClosed = () => {
+      onCloseRef.current()
+    }
+    el.addEventListener('close', handleClose)
+    el.addEventListener('closed', handleClosed)
+    return () => {
+      el.removeEventListener('close', handleClose)
+      el.removeEventListener('closed', handleClosed)
+      document.body.style.overflow = ''
+    }
+  }, [consumeDialog])
 
-  const handleCancelFetch = useCallback(() => {
-    localDialogRef.current?.close()
-  }, [])
+  useEffect(() => {
+    const el = dialogRef.current
+    if (!el) return
+    if (open && !el.open) {
+      el.show()
+      pushDialog(DIALOG_KEY, () => el.close())
+    } else if (!open && el.open) {
+      el.close()
+    }
+  }, [open, pushDialog])
 
-  const handleConfirmFetch = useCallback(async () => {
-    if (!selectedDevice || !updater) return
-    localDialogRef.current?.close()
-    try {
-      await updater.github(selectedDevice.product)
-    } catch { /* handled in Update */ }
-    Cli.killGms()
-  }, [selectedDevice, updater])
-
-  // Scroll selected device into view
   const scrollSelectedIntoView = useCallback(() => {
-    const dialog = localDialogRef.current
+    const dialog = dialogRef.current
     if (!dialog?.shadowRoot || !selectedDevice) return
     try {
-      const scroller = dialog.shadowRoot.querySelector('.scroller') as HTMLElement | null
+      const scroller = dialog.shadowRoot.querySelector<HTMLElement>('.scroller')
       if (!scroller) return
-      const radios = Array.from(dialog.querySelectorAll('md-radio'))
-      const radio = radios.find(r => (r as unknown as { value: string }).value === selectedDevice.product) as HTMLElement | null
+      const radios = Array.from(dialog.querySelectorAll<MdRadio>('md-radio'))
+      const radio = radios.find((r) => r.value === selectedDevice.product)
       if (!radio) return
       const radioRect = radio.getBoundingClientRect()
       const scrollerRect = scroller.getBoundingClientRect()
@@ -83,43 +81,37 @@ export default function FetchDialog({
   }, [selectedDevice])
 
   useEffect(() => {
-    scrollSelectedIntoView()
-  }, [scrollSelectedIntoView])
+    if (open) scrollSelectedIntoView()
+  }, [open, scrollSelectedIntoView])
 
   useEffect(() => {
-    const el = localDialogRef.current
+    const el = dialogRef.current
     if (!el) return
     el.addEventListener('opened', scrollSelectedIntoView)
     return () => el.removeEventListener('opened', scrollSelectedIntoView)
   }, [scrollSelectedIntoView])
 
-  const handleAutopif = useCallback(async () => {
-    if (!updater) return
-    localDialogRef.current?.close()
-    await updater.autopif(selectedDevice?.model, selectedDevice?.product)
-    if (pifConfig) {
-      const boolMap: Record<string, boolean> = {}
-      spoofConfig.forEach(item => {
-        boolMap[item.config] = !!pifConfig.getConfig(item.config)
-      })
-      onConfigValuesChange(boolMap)
-    }
-  }, [selectedDevice, updater, pifConfig, onConfigValuesChange])
+  const handleConfirmGithub = () => {
+    if (!selectedDevice) return
+    onSelectGithub(selectedDevice.product)
+  }
+
+  const handleConfirmAutopif = () => {
+    onSelectAutopif(selectedDevice?.model, selectedDevice?.product)
+  }
+
+  const { t } = useI18n()
 
   return (
     <md-dialog
       id="select-device-dialog"
-      ref={el => {
-        dialogRef(el as MdDialog | null)
-        localDialogRef.current = el as MdDialog | null
-      }}
+      ref={dialogRef}
       className="w-[calc(100%-32px)] max-w-200"
     >
       <div slot="headline">{t('device_list_title', 'Select Device')}</div>
-      <form slot="content" method="dialog" id="device-list" className="flex flex-col gap-0.5">
-        {/* Random option */}
+      <form slot="content" method="dialog" id="device-list" className="flex flex-col gap-2">
         <RadioItem
-          className="bg-surface-container-low"
+          className="bg-surface-container-low!"
           name="device"
           value="random"
           label={t('device_list_random', 'Random')}
@@ -134,42 +126,41 @@ export default function FetchDialog({
               onDeviceSelect(null)
             }
           }}
-          count={1}
         />
-        <div className="pt-1" />
+
         {devices.length > 0 ? (
-          devices.map((device, index) => (
-            <RadioItem
-              className="bg-surface-container-low"
-              key={device.product}
-              name="device"
-              value={device.product}
-              checked={selectedDevice?.product === device.product}
-              label={device.model}
-              index={index}
-              count={devices.length}
-              onChange={() => onDeviceSelect(device)}
-            />
-          ))
+          <div className="segmented-list-item-group">
+            {devices.map((device) => (
+              <RadioItem
+                className="bg-surface-container-low!"
+                key={device.product}
+                name="device"
+                value={device.product}
+                checked={selectedDevice?.product === device.product}
+                label={device.model}
+                onChange={() => onDeviceSelect(device)}
+              />
+            ))}
+          </div>
         ) : (
-          <div id="device-list-status" className={error ? 'text-error font-medium' : ''}>
-            {error ? t('device_list_load_failed') : t('device_list_loading', 'Loading...')}
+          <div id="device-list-status" className={error ? 'text-error font-medium py-2' : 'py-2 text-on-surface-variant'}>
+            {error ? t('device_list_load_failed', 'Failed to load device list') : t('device_list_loading', 'Loading...')}
           </div>
         )}
       </form>
-      <form slot="actions" method="dialog" className='flex flex-row'>
+      <form slot="actions" method="dialog" className="flex flex-row gap-2">
         <md-text-button
           id="cancel-fetch"
           type="button"
           className="me-auto!"
-          onClick={handleCancelFetch}
+          onClick={() => dialogRef.current?.close()}
         >
           {t('device_list_button_cancel', 'Cancel')}
         </md-text-button>
         <md-outlined-button
           id="autopif"
           type="button"
-          onClick={handleAutopif}
+          onClick={handleConfirmAutopif}
         >
           {t('device_list_button_autopif', 'Autopif')}
         </md-outlined-button>
@@ -177,7 +168,7 @@ export default function FetchDialog({
           id="confirm-fetch"
           type="button"
           disabled={!selectedDevice}
-          onClick={handleConfirmFetch}
+          onClick={handleConfirmGithub}
         >
           {t('device_list_button_github', 'GitHub')}
         </md-filled-button>

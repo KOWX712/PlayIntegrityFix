@@ -54,4 +54,10 @@ FileEOF`)
     const result = await exec(`mkdir -p "${dir}"`)
     if (result.errno !== 0) throw new Error(`File.createDirectory failed (${result.errno}): ${result.stderr}`)
   }
+
+  async setExecutable(path: string, executable = true, ownerOnly = false): Promise<void> {
+    const mode = `${ownerOnly ? 'u' : 'a'}${executable ? '+' : '-'}x`
+    const result = await exec(`chmod ${mode} "${path}"`)
+    if (result.errno !== 0) throw new Error(`File.setExecutable failed (${result.errno}): ${result.stderr}`)
+  }
 }

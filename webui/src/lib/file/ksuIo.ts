@@ -140,4 +140,10 @@ export class KsuIo extends File {
     const target = io.File(dir)
     if (!target.isDirectory() && !target.mkdirs()) throw new Error(`File.createDirectory failed: ${dir}`)
   }
+
+  async setExecutable(path: string, executable = true, ownerOnly = false): Promise<void> {
+    if (!io.File(path).setExecutable(executable, ownerOnly)) {
+      throw new Error(`File.setExecutable failed: ${path}`)
+    }
+  }
 }

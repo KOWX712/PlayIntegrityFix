@@ -1,30 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Action button -->
-    <string name="action_fetch">جلب</string>
-    <string name="action_view">عرض</string>
-    <string name="action_auto_security_patch">تصحيح أمني تلقائي</string>
+    <!-- Home page -->
+    <string name="status_working">يعمل</string>
+    <string name="status_working_none">لا يوجد تطبيق مستهدف قيد التشغيل</string>
+    <string name="status_injected_one">تم الحقن في تطبيق واحد</string>
+    <string name="status_injected_many">تم الحقن في {} تطبيقات</string>
+    <string name="status_script_only">وضع السكربت فقط</string>
+    <string name="status_script_only_detail">الحقن متوقف</string>
+    <string name="status_updated">تم تحديث الوحدة</string>
+    <string name="status_updated_detail">أعد التشغيل لتطبيق التغييرات</string>
+    <string name="status_no_config">لم يتم العثور على الإعدادات</string>
+    <string name="status_no_config_detail">تأكد من وجود pif.prop و pif.config.prop</string>
+    <string name="status_inject_failed">فشل الحقن</string>
+    <string name="status_inject_failed_detail">راجع السجلات للتفاصيل</string>
+    <string name="status_inactive">غير نشط</string>
+    <string name="status_inactive_detail">وحدة Zygisk لا تعمل</string>
+    <string name="home_global_config">الإعدادات العامة</string>
+    <string name="home_custom_config">الإعدادات المخصّصة</string>
     <string name="action_script_only_mode">وضع السكربت فقط</string>
-    <!-- Terminal -->
+    <string name="home_documentation">التوثيق</string>
+    <string name="home_logs">السجلات</string>
+    <string name="home_language">اللغة</string>
+    <!-- Global configuration page -->
+    <string name="action_fetch">جلب</string>
+    <string name="action_auto_security_patch">مزامنة التصحيح الأمني</string>
+    <string name="global_pif_empty">لم يتم العثور على pif.prop. انقر على جلب أو استيراد لإنشائه.</string>
+    <!-- Custom configuration page -->
+    <string name="custom_section_global">عام</string>
+    <string name="custom_add_global_override">إضافة تجاوز عام</string>
+    <string name="custom_add_config">إضافة إعداد</string>
+    <string name="custom_remove">إزالة</string>
+    <string name="custom_add_target">إضافة هدف</string>
+    <string name="custom_reset_config">إعادة تعيين الإعدادات</string>
+    <string name="custom_reset_confirm_title">إعادة تعيين الإعدادات؟</string>
+    <string name="custom_reset_confirm_body">سيؤدي هذا إلى استبدال pif.config.prop بالإعدادات الافتراضية من GitHub. ستُفقد جميع التجاوزات العامة المخصّصة وقواعد التطبيقات.</string>
+    <string name="custom_remove_app_title">إزالة إعدادات التطبيق؟</string>
+    <string name="custom_remove_app_body">إزالة جميع القواعد المخصّصة لـ {}؟</string>
+    <string name="custom_empty_global">لا توجد تجاوزات عامة مخصّصة.</string>
+    <string name="custom_empty_apps">لم يتم إعداد أي تطبيقات بعد.</string>
+    <!-- Master config names -->
+    <string name="master_build">تزييف Build</string>
+    <string name="master_prop">تزييف الخصائص</string>
+    <string name="master_provider">تزييف المزوّد</string>
+    <string name="master_signature">تزييف التوقيع</string>
+    <!-- Config dialogs -->
+    <string name="dialog_global_override_title">عام</string>
+    <string name="dialog_master_config">الإعداد الرئيسي</string>
+    <string name="dialog_sub_config">الإعداد الفرعي</string>
+    <string name="dialog_type">النوع</string>
+    <string name="dialog_key">المفتاح</string>
+    <string name="dialog_value">القيمة</string>
+    <string name="dialog_add_entry">إضافة إدخال</string>
+    <string name="dialog_cancel">إلغاء</string>
+    <string name="dialog_confirm">تأكيد</string>
+    <string name="dialog_remove">إزالة</string>
+    <string name="dialog_add">إضافة</string>
+    <!-- App picker dialog -->
+    <string name="app_picker_title">إعداد تطبيق جديد</string>
+    <string name="app_picker_search_label">اسم الحزمة أو العملية</string>
+    <string name="app_picker_invalid_name">اسم حزمة أو عملية غير صالح</string>
+    <string name="app_picker_already_configured">مُعدّ مسبقًا</string>
+    <string name="app_picker_loading">جارٍ تحميل التطبيقات...</string>
+    <string name="app_picker_empty">لا توجد تطبيقات مثبّتة مطابقة</string>
+    <string name="app_picker_show_system">إظهار تطبيقات النظام</string>
+    <!-- Import / Export menu -->
+    <string name="menu_import">استيراد</string>
+    <string name="menu_export">تصدير</string>
+    <string name="snackbar_import_success">تم استيراد {} بنجاح</string>
+    <string name="snackbar_import_failed">فشل في استيراد {}</string>
+    <string name="snackbar_export_success">تم تصدير {}</string>
+    <string name="snackbar_export_failed">فشل في تصدير {}</string>
+    <!-- Language dialog -->
+    <string name="language_title">اللغة</string>
+    <string name="language_system">اتباع النظام</string>
+    <!-- Terminal & Logs -->
     <string name="terminal_clear">مسح</string>
-    <!-- Terminal output -->
+    <string name="terminal_save_log">حفظ السجل</string>
+    <string name="terminal_title_fetch">جلب pif.prop</string>
+    <string name="terminal_title_autopif">Autopif</string>
+    <!-- Notifications / Output -->
     <string name="output_enabled">مفعل</string>
     <string name="output_disabled">معطّل</string>
-    <string name="output_error_enable_failed">فشل التفعيل</string>
-    <string name="output_error_disable_failed">فشل التعطيل</string>
+    <string name="output_error_save_failed">فشل في حفظ الإعدادات</string>
     <string name="output_error_read_pif_prop">فشل في قراءة pif.prop</string>
     <string name="output_error_write_pif_prop">فشل في كتابة pif.prop</string>
-    <string name="output_error_load_spoof_config">فشل في تحميل إعدادات التزييف</string>
-    <string name="output_warning_third_party_tools">تحذير: لا تستخدم أدوات طرف ثالث لجلب pif.prop</string>
-    <string name="output_reset_pif_prop">تمت إعادة تعيين pif.prop بنجاح</string>
-    <string name="output_error_reset_failed">فشل في إعادة تعيين pif.prop</string>
-    <string name="output_spoofVendingSdk_spoofVendingBuild">لن يعمل spoofVendingSdk عندما يكون spoofVendingBuild مفعّلًا.</string>
+    <string name="output_reset_config_success">تمت إعادة تعيين الإعدادات إلى الافتراضي</string>
+    <string name="output_error_reset_failed">فشل في إعادة تعيين الإعدادات</string>
     <string name="output_fetching_from_github">جارٍ جلب pif.prop من GitHub...</string>
     <string name="output_error_fetching_pif_prop">فشل في جلب pif.prop</string>
+    <string name="output_autopif_updated">تم تحديث autopif.sh</string>
     <string name="output_oudated_pif_prop">من المحتمل أن يكون pif.prop قديمًا، فكّر في جلبه للتحديث.</string>
     <string name="output_selinux_permissive">حالة SELinux: permissive.</string>
-    <string name="output_testkey">الروم موقّع بـ testkey، يوصى بتمكين spoofSignature.</string>
-    <string name="output_releasekey">الروم موقّع بـ releasekey، قد لا يكون تمكين spoofSignature مفيدًا.</string>
+    <string name="output_sync_security_patch_enabled">تم تفعيل مزامنة التصحيح الأمني</string>
+    <string name="output_sync_security_patch_disabled">تم تعطيل مزامنة التصحيح الأمني</string>
+    <string name="output_script_only_enabled">تم تفعيل وضع السكربت فقط</string>
+    <string name="output_script_only_disabled">تم تعطيل وضع السكربت فقط</string>
     <!-- Device list dialog -->
     <string name="device_list_title">اختيار الجهاز</string>
     <string name="device_list_random">عشوائي</string>
@@ -33,18 +103,16 @@
     <string name="device_list_button_cancel">إلغاء</string>
     <string name="device_list_button_autopif">Autopif</string>
     <string name="device_list_button_github">GitHub</string>
-    <!-- Help dialog -->
-    <string name="help_title">مساعدة</string>
-    <string name="help_spoof_build">تزوير الحقل الخاص بالبنية في pif.prop، مفعل افتراضيًا.</string>
-    <string name="help_spoof_props">تزوير خصائص النظام (مفعّل افتراضيًا).</string>
-    <string name="help_spoof_provider">مزوّد مخزن المفاتيح المخصص، فعّله إذا لم تستخدم TrickyStore أو TEESimulator.</string>
-    <string name="help_spoof_signature">تزوير توقيع الروم، فعّله عندما يكون الروم الخاص بك موقّعًا بـ testkey. يمكنك التحقق من توقيع الروم بتشغيل الأمر التالي:</string>
-    <string name="help_spoof_sdk">تزوير رقم SDK إلى 32 إذا كان جهازك يعمل أندرويد 13 أو أعلى؛ لن يأخذ هذا التأثير إذا كان جهازك يعمل أندرويد 12 أو أقل. قد يتسبب هذا الخيار في مشاكل تتعلق بالإستقرار، لذا فهو معطّل افتراضيًا.</string>
-    <string name="help_play_store">بالنسبة لخيارات متجر Play، قم بالتزييف لمتجر Play (com.android.vending)، وإلا فقم بالتزييف إلى DroidGuard (com.google.android.gms.unstable).</string>
-    <string name="help_fetch_github">عبر GitHub، يعمل autopif في إجراء GitHub مرة يوميًا، سريع وموثوق.</string>
-    <string name="help_fetch_autopif">عبر Autopif، يعمل Autopif محليًا في الوقت الحقيقي، وقد يسبب مشكلات على بعض الأجهزة.</string>
-    <string name="help_view">عرض pif.prop النشط حاليًا</string>
-    <string name="help_auto_security_patch">مزامنة تاريخ التصحيح الأمني في pif.prop تلقائيًا مع تاريخ التصحيح الأمني في TrickyStore.</string>
-    <string name="help_script_only_mode">تعطيل الحقن مؤقتًا إلى DroidGuard وPlayStore، وسينفذ التغيير فورًا. فعّل هذا عندما تحتاج فقط لمعالجة الخصائص الحساسة من PIF.</string>
+    <!-- Help / Documentation dialog -->
+    <string name="help_title">التوثيق</string>
+    <string name="help_spoof_build">تزييف حقول android.os.Build / Build.VERSION في Java.</string>
+    <string name="help_spoof_props">تزييف خصائص النظام لكل عملية.</string>
+    <string name="help_spoof_provider">استبدال مزوّد AndroidKeyStore لمنع تصديق المفاتيح بالعتاد (عطّله عند استخدام TrickyStore).</string>
+    <string name="help_spoof_signature">تزييف توقيع الروم عندما يكون الروم موقّعًا بـ testkey. تحقق من توقيع الروم عبر:</string>
+    <string name="help_fetch_github">عبر GitHub: يجلب ملف pif.prop مُعدًّا مسبقًا، سريع وموثوق.</string>
+    <string name="help_fetch_autopif">عبر Autopif: يشغّل autopif.sh محليًا في الوقت الحقيقي للجلب مباشرة من Google.</string>
+    <string name="help_auto_security_patch">مزامنة SECURITY_PATCH من pif.prop إلى TrickyStore تلقائيًا.</string>
+    <string name="help_auto_security_patch_note">سيقوم PIF بتحديث تصحيح النظام فقط (المعروف أيضًا بتصحيح OS في بعض بيئات التشغيل)؛ سيبقى تصحيح الإقلاع وتصحيح المصنّع دون تغيير.</string>
+    <string name="help_script_only_mode">تعطيل حقن Zygisk مع إبقاء معالجة الخصائص الحساسة عبر سكربت الإقلاع نشطة، يسري المفعول فورًا.</string>
     <string name="help_close">إغلاق</string>
 </resources>

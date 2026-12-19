@@ -1,16 +1,21 @@
 /**
- * Make @material/web type work with React JSX
- * compatible bridge for converting `<HTMLElementTagNameMap>` to `<JSX.IntrinsicElements>`
+ * Make @material/web custom elements work with React JSX by mapping each `md-*`
+ * entry in `HTMLElementTagNameMap` to its concrete `@material/web` element class.
  */
 
 import type { DetailedHTMLProps, HTMLAttributes } from 'react'
 
-type CustomElement = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & Record<string, unknown>
+type MaterialCustomElement<T extends HTMLElement> = DetailedHTMLProps<HTMLAttributes<T>, T> &
+  Record<string, unknown>
+
+type MaterialIntrinsicElements = {
+  [K in keyof HTMLElementTagNameMap as K extends `md-${string}` ? K : never]: MaterialCustomElement<
+    HTMLElementTagNameMap[K]
+  >
+}
 
 declare global {
   namespace React.JSX {
-    interface IntrinsicElements {
-      [tag: string]: CustomElement
-    }
+    interface IntrinsicElements extends MaterialIntrinsicElements {}
   }
 }

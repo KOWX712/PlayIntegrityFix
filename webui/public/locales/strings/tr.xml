@@ -1,30 +1,100 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Action button -->
-    <string name="action_fetch">Veri Çek</string>
-    <string name="action_view">Görüntüle</string>
-    <string name="action_auto_security_patch">Otomatik güvenlik yaması</string>
+    <!-- Home page -->
+    <string name="status_working">Çalışıyor</string>
+    <string name="status_working_none">Çalışan hedef uygulama yok</string>
+    <string name="status_injected_one">1 uygulamaya enjekte edildi</string>
+    <string name="status_injected_many">{} uygulamaya enjekte edildi</string>
+    <string name="status_script_only">Yalnızca komut dosyası modu</string>
+    <string name="status_script_only_detail">Enjeksiyon yapılmıyor</string>
+    <string name="status_updated">Modül güncellendi</string>
+    <string name="status_updated_detail">Geçerli olması için yeniden başlatın</string>
+    <string name="status_no_config">Yapılandırma bulunamadı</string>
+    <string name="status_no_config_detail">pif.prop ve pif.config.prop dosyalarının var olduğundan emin olun</string>
+    <string name="status_inject_failed">Enjeksiyon başarısız</string>
+    <string name="status_inject_failed_detail">Ayrıntılar için günlükleri kontrol edin</string>
+    <string name="status_inactive">Etkin değil</string>
+    <string name="status_inactive_detail">Zygisk modülü çalışmıyor</string>
+    <string name="home_global_config">Genel yapılandırma</string>
+    <string name="home_custom_config">Özel yapılandırma</string>
     <string name="action_script_only_mode">Yalnızca komut dosyası modu</string>
-    <!-- Terminal -->
-    <string name="terminal_clear">temizle</string>
-    <!-- Terminal output -->
+    <string name="home_documentation">Belgeler</string>
+    <string name="home_logs">Günlükler</string>
+    <string name="home_language">Dil</string>
+    <!-- Global configuration page -->
+    <string name="action_fetch">Veri Çek</string>
+    <string name="action_auto_security_patch">Güvenlik yamasını senkronize et</string>
+    <string name="global_pif_empty">pif.prop bulunamadı. Oluşturmak için Veri Çek veya İçe Aktar'a dokunun.</string>
+    <!-- Custom configuration page -->
+    <string name="custom_section_global">Genel</string>
+    <string name="custom_add_global_override">Genel geçersiz kılma ekle</string>
+    <string name="custom_add_config">Yapılandırma ekle</string>
+    <string name="custom_remove">Kaldır</string>
+    <string name="custom_add_target">Hedef Ekle</string>
+    <string name="custom_reset_config">Yapılandırmayı sıfırla</string>
+    <string name="custom_reset_confirm_title">Yapılandırma sıfırlansın mı?</string>
+    <string name="custom_reset_confirm_body">Bu işlem pif.config.prop dosyasını GitHub'daki varsayılan yapılandırma ile değiştirecektir. Tüm özel genel geçersiz kılmalar ve uygulama kuralları kaybolacaktır.</string>
+    <string name="custom_remove_app_title">Uygulama yapılandırması kaldırılsın mı?</string>
+    <string name="custom_remove_app_body">{} için tüm özel kurallar kaldırılsın mı?</string>
+    <string name="custom_empty_global">Özel genel geçersiz kılma yapılandırılmadı.</string>
+    <string name="custom_empty_apps">Henüz yapılandırılmış uygulama yok.</string>
+    <!-- Master config names -->
+    <string name="master_build">Build Taklidi</string>
+    <string name="master_prop">Prop Taklidi</string>
+    <string name="master_provider">Sağlayıcı Taklidi</string>
+    <string name="master_signature">İmza Taklidi</string>
+    <!-- Config dialogs -->
+    <string name="dialog_global_override_title">Genel</string>
+    <string name="dialog_master_config">Ana yapılandırma</string>
+    <string name="dialog_sub_config">Alt yapılandırma</string>
+    <string name="dialog_type">Tür</string>
+    <string name="dialog_key">Anahtar</string>
+    <string name="dialog_value">Değer</string>
+    <string name="dialog_add_entry">Girdi ekle</string>
+    <string name="dialog_cancel">İptal</string>
+    <string name="dialog_confirm">Onayla</string>
+    <string name="dialog_remove">Kaldır</string>
+    <string name="dialog_add">Ekle</string>
+    <!-- App picker dialog -->
+    <string name="app_picker_title">Yeni uygulama yapılandır</string>
+    <string name="app_picker_search_label">Paket veya işlem adı</string>
+    <string name="app_picker_invalid_name">Geçersiz paket veya işlem adı</string>
+    <string name="app_picker_already_configured">Zaten yapılandırılmış</string>
+    <string name="app_picker_loading">Uygulamalar yükleniyor...</string>
+    <string name="app_picker_empty">Eşleşen yüklü uygulama yok</string>
+    <string name="app_picker_show_system">Sistem uygulamalarını göster</string>
+    <!-- Import / Export menu -->
+    <string name="menu_import">İçe aktar</string>
+    <string name="menu_export">Dışa aktar</string>
+    <string name="snackbar_import_success">{} başarıyla içe aktarıldı</string>
+    <string name="snackbar_import_failed">{} içe aktarılamadı</string>
+    <string name="snackbar_export_success">{} dışa aktarıldı</string>
+    <string name="snackbar_export_failed">{} dışa aktarılamadı</string>
+    <!-- Language dialog -->
+    <string name="language_title">Dil</string>
+    <string name="language_system">Sistemi takip et</string>
+    <!-- Terminal & Logs -->
+    <string name="terminal_clear">Temizle</string>
+    <string name="terminal_save_log">Günlüğü kaydet</string>
+    <string name="terminal_title_fetch">pif.prop veri çek</string>
+    <string name="terminal_title_autopif">Autopif</string>
+    <!-- Notifications / Output -->
     <string name="output_enabled">Etkinleştirildi</string>
     <string name="output_disabled">Devre dışı</string>
-    <string name="output_error_enable_failed">Etkinleştirilemedi</string>
-    <string name="output_error_disable_failed">Devre dışı bırakılamadı</string>
+    <string name="output_error_save_failed">Yapılandırma kaydedilemedi</string>
     <string name="output_error_read_pif_prop">Pif.prop okunamadı</string>
     <string name="output_error_write_pif_prop">Pif.prop yazılamadı</string>
-    <string name="output_error_load_spoof_config">Sahte yapılandırma yüklenemedi</string>
-    <string name="output_warning_third_party_tools">Uyarı: pif.prop\'u almak için üçüncü taraf araçlarını kullanmayın</string>
-    <string name="output_reset_pif_prop">Pif.prop başarıyla sıfırlandı</string>
-    <string name="output_error_reset_failed">Pif.prop sıfırlanamadı</string>
-    <string name="output_spoofVendingSdk_spoofVendingBuild">spoofVendingBuild etkinleştirildiğinde spoofVendingSdk geçerli olmayacaktır.</string>
-    <string name="output_fetching_from_github">GitHub\'dan pif.prop alınıyor...</string>
+    <string name="output_reset_config_success">Yapılandırma varsayılanlara sıfırlandı</string>
+    <string name="output_error_reset_failed">Yapılandırma sıfırlanamadı</string>
+    <string name="output_fetching_from_github">GitHub'dan pif.prop alınıyor...</string>
     <string name="output_error_fetching_pif_prop">Pif.prop getirilemedi</string>
+    <string name="output_autopif_updated">autopif.sh güncellendi</string>
     <string name="output_oudated_pif_prop">Pif.prop güncelliğini yitirmiş olabilir, güncellemek için bir kez veri çek tuşuna basmayı düşünün.</string>
     <string name="output_selinux_permissive">SELinux durumuna izin verilir.</string>
-    <string name="output_testkey">Testkey ile işaretlenmiş ROM, spoofSignature\'ı etkinleştirmeniz önerilir.</string>
-    <string name="output_releasekey">Releasekey ile imzalanan ROM, spoofSignature\'ı etkinleştirmek yararlı olmayabilir.</string>
+    <string name="output_sync_security_patch_enabled">Güvenlik yaması senkronizasyonu etkinleştirildi</string>
+    <string name="output_sync_security_patch_disabled">Güvenlik yaması senkronizasyonu devre dışı bırakıldı</string>
+    <string name="output_script_only_enabled">Yalnızca komut dosyası modu etkinleştirildi</string>
+    <string name="output_script_only_disabled">Yalnızca komut dosyası modu devre dışı bırakıldı</string>
     <!-- Device list dialog -->
     <string name="device_list_title">Cihaz Seç</string>
     <string name="device_list_random">Rastgele</string>
@@ -33,18 +103,16 @@
     <string name="device_list_button_cancel">İptal</string>
     <string name="device_list_button_autopif">Autopif</string>
     <string name="device_list_button_github">GitHub</string>
-    <!-- Help dialog -->
-    <string name="help_title">Yardım</string>
-    <string name="help_spoof_build">Pif.prop\'ta sahte alan, varsayılan olarak etkindir.</string>
-    <string name="help_spoof_props">Sistem özelliklerini kandır (varsayılan olarak etkin).</string>
-    <string name="help_spoof_provider">Özel keystore sağlayıcısı, TrickyStore veya TEESimulator\'ı kullanmadığınızda etkinleştirin.</string>
-    <string name="help_spoof_signature">Sahte rom imzası, romunuz testkey tarafından imzalandığında etkinleştirin. Bu komutu çalıştırarak rom imzanızı kontrol edebilirsiniz:</string>
-    <string name="help_spoof_sdk">Cihazınız Android 13 veya daha yüksek bir sürüm çalıştırıyorsa 32 \'ye kadar olan sahte sdk sürümü, cihazınız Android 12 veya daha düşük bir sürüm çalıştırıyorsa etkili olmaz. Bu seçenek dengesizliğe neden olabilir, varsayılan olarak devre dışıdır.</string>
-    <string name="help_play_store">Play Store seçeneği için Play Store’u (com.android.vending) taklit et; aksi takdirde DroidGuard’ı (com.google.android.gms.unstable) taklit et.</string>
-    <string name="help_fetch_github">GitHub aracılığıyla, GitHub eyleminde günde bir kez autopif çalıştırın, hızlı ve güvenilir.</string>
-    <string name="help_fetch_autopif">Autopif aracılığıyla, autopif yerel olarak gerçek zamanlı olarak çalışır, bazı cihazlarda sorunlu olabilir.</string>
-    <string name="help_view">Mevcut etkin pif.prop\'u görüntüle</string>
-    <string name="help_auto_security_patch">TrickyStore güvenlik yaması ile güvenlik yama tarihini pif.prop olarak otomatik olarak senkronize edin.</string>
-    <string name="help_script_only_mode">Droidguard ve PlayStore\'a enjeksiyonu geçici olarak devre dışı bırakın, hemen etkili olacak. Yalnızca PIF\'ten hassas prop işleme ihtiyacınız olduğunda bunu etkinleştirin.</string>
+    <!-- Help / Documentation dialog -->
+    <string name="help_title">Belgeler</string>
+    <string name="help_spoof_build">Java android.os.Build / Build.VERSION alanlarını taklit eder.</string>
+    <string name="help_spoof_props">İşlem bazında sistem özelliklerini taklit eder.</string>
+    <string name="help_spoof_provider">Donanım anahtarı doğrulamasını engellemek için AndroidKeyStore sağlayıcısını değiştirir (TrickyStore kullanırken devre dışı bırakın).</string>
+    <string name="help_spoof_signature">ROM'unuz testkey ile imzalandığında ROM imzasını taklit eder. ROM imzanızı şununla kontrol edin:</string>
+    <string name="help_fetch_github">GitHub üzerinden: önceden derlenmiş pif.prop dosyasını alır, hızlı ve güvenilirdir.</string>
+    <string name="help_fetch_autopif">Autopif üzerinden: doğrudan Google'dan almak için autopif.sh betiğini yerel olarak gerçek zamanlı çalıştırır.</string>
+    <string name="help_auto_security_patch">pif.prop içindeki SECURITY_PATCH değerini TrickyStore ile otomatik olarak senkronize eder.</string>
+    <string name="help_auto_security_patch_note">PIF yalnızca sistem yamasını (bazı çalışma zamanlarında OS yaması olarak da bilinir) günceller; önyükleme (boot) yaması ve satıcı (vendor) yaması değişmeden kalır.</string>
+    <string name="help_script_only_mode">Önyükleme betiğinin hassas prop işlemesini etkin tutarken Zygisk enjeksiyonunu devre dışı bırakır, hemen geçerli olur.</string>
     <string name="help_close">Kapalı</string>
 </resources>

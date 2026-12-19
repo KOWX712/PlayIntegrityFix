@@ -1,12 +1,36 @@
-import type { MdDialog } from '@material/web/dialog/dialog.js'
+import type { MdDialog } from '@material/web/all'
+
+const configuredDialogs = new WeakSet<MdDialog>()
 
 /**
  * Customize MdDialog animation
  * @param dialog MdDialog instance
  */
 export function setupDialogAnimation(dialog: MdDialog): void {
+  if (configuredDialogs.has(dialog)) return
+  configuredDialogs.add(dialog)
+
   const defaultOpenAnim = dialog.getOpenAnimation
   const defaultCloseAnim = dialog.getCloseAnimation
+  const defaultClose = dialog.close
+  let closingPromise: Promise<void> | null = null
+
+  dialog.addEventListener('closed', () => {
+    closingPromise = null
+  })
+
+  // MdDialog's animateDialog() aborts in-flight animations, causing an earlier
+  // close() invocation to immediately close the native <dialog> without animating.
+  dialog.close = (returnValue?: string) => {
+    if (closingPromise) return closingPromise
+    const promise = defaultClose.call(dialog, returnValue).finally(() => {
+      if (closingPromise === promise) {
+        closingPromise = null
+      }
+    })
+    closingPromise = promise
+    return promise
+  }
 
   dialog.getOpenAnimation = () => {
     document.body.style.overflow = 'hidden'

@@ -51,22 +51,219 @@
 
 body {
   margin: 0;
-  background: var(--md-sys-color-surface-container-low);
+  background: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface);
+  font-family: system-ui, -apple-system, Roboto, sans-serif;
 }
 
 #root {
   height: 100svh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
-md-assist-chip {
-  --md-assist-chip-elevated-container-shadow-color: #00000000;
-  --md-sys-color-on-surface: var(--md-sys-color-on-secondary-container);
-  --md-sys-color-surface-container-low: var(--md-sys-color-secondary-container);
+/* Material 3 Shared Axis X page navigation transitions */
+.page-transition {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  will-change: transform, opacity;
 }
 
-md-filter-chip {
-  --md-sys-color-primary: var(--md-sys-color-on-surface-variant);
+.page-enter-forward {
+  animation: page-enter-forward 350ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.page-enter-back {
+  animation: page-enter-back 350ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+@keyframes page-enter-forward {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes page-enter-back {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+[dir="rtl"] .page-enter-forward {
+  animation-name: page-enter-back;
+}
+
+[dir="rtl"] .page-enter-back {
+  animation-name: page-enter-forward;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-forward,
+  .page-enter-back {
+    animation-duration: 120ms;
+    animation-name: page-fade-in;
+  }
+
+  @keyframes page-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/* Material 3 Expressive SegmentedListItem + group wrapper */
+.segmented-list-item {
+  border-radius: 16px;
+  transition: border-radius 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.segmented-list-item-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.segmented-list-item-group > .segmented-list-item {
+  border-radius: 4px;
+}
+
+.segmented-list-item-group > .segmented-list-item:first-child {
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+}
+
+.segmented-list-item-group > .segmented-list-item:last-child {
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+}
+
+.segmented-list-item-group > .segmented-list-item:only-child {
+  border-radius: 16px;
+}
+
+.segmented-list-item:not([data-disabled="true"]):active,
+.segmented-list-item-group > .segmented-list-item:not([data-disabled="true"]):active {
+  border-radius: 16px;
+}
+
+/* Material 3 Expressive connected horizontal ButtonGroup */
+.expressive-button-group {
+  display: flex;
+  flex-direction: row;
+  gap: 2px;
+  width: 100%;
+}
+
+.expressive-button-group > .expressive-button-group-item {
+  flex: 1 1 0%;
+  min-width: 0;
+  border-radius: 4px;
+  transition: border-radius 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.expressive-button-group > .expressive-button-group-item:first-child {
+  border-start-start-radius: 20px;
+  border-end-start-radius: 20px;
+}
+
+.expressive-button-group > .expressive-button-group-item:last-child {
+  border-start-end-radius: 20px;
+  border-end-end-radius: 20px;
+}
+
+.expressive-button-group > .expressive-button-group-item:only-child {
+  border-radius: 20px;
+}
+
+.expressive-button-group > .expressive-button-group-item:not(:disabled):active {
+  border-radius: 20px;
+}
+
+/* Material 3 Expressive Menu */
+.expressive-menu {
+  --md-menu-container-color: var(--md-sys-color-surface);
+  --md-menu-item-container-color: var(--md-sys-color-surface);
+  --md-menu-item-selected-container-color: var(--md-sys-color-tertiary-container);
+  --md-menu-item-selected-label-text-color: var(--md-sys-color-on-tertiary-container);
+  --md-menu-top-space: 0;
+  --md-menu-bottom-space: 0;
+  --md-menu-container-shape: 16px;
+}
+
+.expressive-menu > .expressive-menu-item {
+  padding: 2px;
+  border-radius: 4px;
+}
+
+.expressive-menu > .expressive-menu-item:first-child    {
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+}
+
+.expressive-menu > .expressive-menu-item:last-child {
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+}
+
+.expressive-menu > .expressive-menu-item:only-child {
+  border-radius: 16px;
+}
+
+/* Snackbar (React port of Tricky-Addon snackbar) */
+.snackbar-host {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: calc(16px + var(--bottom-inset, 0px) + var(--fab-height, 0px));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1000;
+  transition: bottom 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.snackbar {
+  width: 100%;
+  max-width: 600px;
+  padding: 16px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  color: var(--md-sys-color-inverse-on-surface);
+  background-color: var(--md-sys-color-inverse-surface);
+  font-size: 0.9em;
+  word-wrap: break-word;
+  user-select: none;
+  pointer-events: auto;
+  touch-action: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.snackbar.hide {
+  transform: scale(0.9);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.snackbar.error {
+  background-color: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+}
+
+.snackbar-text {
+  white-space: pre-line;
 }

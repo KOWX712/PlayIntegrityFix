@@ -1,30 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Action button -->
-    <string name="action_fetch">Ambil</string>
-    <string name="action_view">Lihat</string>
-    <string name="action_auto_security_patch">Patch keamanan otomatis</string>
+    <!-- Home page -->
+    <string name="status_working">Berfungsi</string>
+    <string name="status_working_none">Tidak ada aplikasi target yang berjalan</string>
+    <string name="status_injected_one">Diinjeksi ke 1 aplikasi</string>
+    <string name="status_injected_many">Diinjeksi ke {} aplikasi</string>
+    <string name="status_script_only">Mode hanya skrip</string>
+    <string name="status_script_only_detail">Tidak melakukan injeksi</string>
+    <string name="status_updated">Modul diperbarui</string>
+    <string name="status_updated_detail">Mulai ulang untuk menerapkan</string>
+    <string name="status_no_config">Konfigurasi tidak ditemukan</string>
+    <string name="status_no_config_detail">Pastikan pif.prop dan pif.config.prop tersedia</string>
+    <string name="status_inject_failed">Injeksi gagal</string>
+    <string name="status_inject_failed_detail">Periksa log untuk detail</string>
+    <string name="status_inactive">Tidak aktif</string>
+    <string name="status_inactive_detail">Modul Zygisk tidak berjalan</string>
+    <string name="home_global_config">Konfigurasi global</string>
+    <string name="home_custom_config">Konfigurasi kustom</string>
     <string name="action_script_only_mode">Mode hanya skrip</string>
-    <!-- Terminal -->
-    <string name="terminal_clear">bersihkan</string>
-    <!-- Terminal output -->
-    <string name="output_enabled">Mengaktifkan</string>
-    <string name="output_disabled">Menonaktifkan</string>
-    <string name="output_error_enable_failed">Gagal mengaktifkan</string>
-    <string name="output_error_disable_failed">Gagal menonaktifkan</string>
+    <string name="home_documentation">Dokumentasi</string>
+    <string name="home_logs">Log</string>
+    <string name="home_language">Bahasa</string>
+    <!-- Global configuration page -->
+    <string name="action_fetch">Ambil</string>
+    <string name="action_auto_security_patch">Sinkronkan patch keamanan</string>
+    <string name="global_pif_empty">pif.prop tidak ditemukan. Ketuk Ambil atau Impor untuk membuatnya.</string>
+    <!-- Custom configuration page -->
+    <string name="custom_section_global">Global</string>
+    <string name="custom_add_global_override">Tambah penimpaan global</string>
+    <string name="custom_add_config">Tambah konfigurasi</string>
+    <string name="custom_remove">Hapus</string>
+    <string name="custom_add_target">Tambah Target</string>
+    <string name="custom_reset_config">Atur ulang konfigurasi</string>
+    <string name="custom_reset_confirm_title">Atur ulang konfigurasi?</string>
+    <string name="custom_reset_confirm_body">Ini akan mengganti pif.config.prop dengan konfigurasi default dari GitHub. Semua penimpaan global kustom dan aturan per aplikasi akan hilang.</string>
+    <string name="custom_remove_app_title">Hapus konfigurasi aplikasi?</string>
+    <string name="custom_remove_app_body">Hapus semua aturan kustom untuk {}?</string>
+    <string name="custom_empty_global">Belum ada penimpaan global kustom yang dikonfigurasi.</string>
+    <string name="custom_empty_apps">Belum ada aplikasi yang dikonfigurasi.</string>
+    <!-- Master config names -->
+    <string name="master_build">Spoof Build</string>
+    <string name="master_prop">Spoof Prop</string>
+    <string name="master_provider">Spoof Provider</string>
+    <string name="master_signature">Spoof Signature</string>
+    <!-- Config dialogs -->
+    <string name="dialog_global_override_title">Global</string>
+    <string name="dialog_master_config">Konfigurasi utama</string>
+    <string name="dialog_sub_config">Sub-konfigurasi</string>
+    <string name="dialog_type">Tipe</string>
+    <string name="dialog_key">Kunci</string>
+    <string name="dialog_value">Nilai</string>
+    <string name="dialog_add_entry">Tambah entri</string>
+    <string name="dialog_cancel">Batal</string>
+    <string name="dialog_confirm">Konfirmasi</string>
+    <string name="dialog_remove">Hapus</string>
+    <string name="dialog_add">Tambah</string>
+    <!-- App picker dialog -->
+    <string name="app_picker_title">Konfigurasi aplikasi baru</string>
+    <string name="app_picker_search_label">Nama paket atau proses</string>
+    <string name="app_picker_invalid_name">Nama paket atau proses tidak valid</string>
+    <string name="app_picker_already_configured">Sudah dikonfigurasi</string>
+    <string name="app_picker_loading">Memuat aplikasi...</string>
+    <string name="app_picker_empty">Tidak ada aplikasi terpasang yang cocok</string>
+    <string name="app_picker_show_system">Tampilkan aplikasi sistem</string>
+    <!-- Import / Export menu -->
+    <string name="menu_import">Impor</string>
+    <string name="menu_export">Ekspor</string>
+    <string name="snackbar_import_success">Berhasil mengimpor {}</string>
+    <string name="snackbar_import_failed">Gagal mengimpor {}</string>
+    <string name="snackbar_export_success">Berhasil mengekspor {}</string>
+    <string name="snackbar_export_failed">Gagal mengekspor {}</string>
+    <!-- Language dialog -->
+    <string name="language_title">Bahasa</string>
+    <string name="language_system">Ikuti sistem</string>
+    <!-- Terminal & Logs -->
+    <string name="terminal_clear">Bersihkan</string>
+    <string name="terminal_save_log">Simpan log</string>
+    <string name="terminal_title_fetch">Ambil pif.prop</string>
+    <string name="terminal_title_autopif">Autopif</string>
+    <!-- Notifications / Output -->
+    <string name="output_enabled">Diaktifkan</string>
+    <string name="output_disabled">Dinonaktifkan</string>
+    <string name="output_error_save_failed">Gagal menyimpan konfigurasi</string>
     <string name="output_error_read_pif_prop">Gagal membaca pif.prop</string>
     <string name="output_error_write_pif_prop">Gagal menulis pif.prop</string>
-    <string name="output_error_load_spoof_config">Gagal memuat konfigurasi spoof</string>
-    <string name="output_warning_third_party_tools">Peringatan: jangan gunakan alat pihak ketiga untuk mengambil pif.prop</string>
-    <string name="output_reset_pif_prop">Berhasil mengatur ulang pif.prop</string>
-    <string name="output_error_reset_failed">Gagal mengatur ulang pif.prop</string>
-    <string name="output_spoofVendingSdk_spoofVendingBuild">spoofVendingSdk tidak akan berpengaruh jika spoofVendingBuild diaktifkan.</string>
+    <string name="output_reset_config_success">Konfigurasi diatur ulang ke default</string>
+    <string name="output_error_reset_failed">Gagal mengatur ulang konfigurasi</string>
     <string name="output_fetching_from_github">Mengambil pif.prop dari GitHub...</string>
     <string name="output_error_fetching_pif_prop">Gagal mengambil pif.prop</string>
+    <string name="output_autopif_updated">autopif.sh diperbarui</string>
     <string name="output_oudated_pif_prop">pif.prop kemungkinan sudah usang, pertimbangkan untuk mengambil ulang agar diperbarui.</string>
     <string name="output_selinux_permissive">Status SELinux adalah permisif.</string>
-    <string name="output_testkey">ROM ditandatangani dengan testkey, disarankan mengaktifkan spoofSignature.</string>
-    <string name="output_releasekey">ROM ditandatangani dengan releasekey, mengaktifkan spoofSignature mungkin tidak berguna.</string>
+    <string name="output_sync_security_patch_enabled">Sinkronkan patch keamanan diaktifkan</string>
+    <string name="output_sync_security_patch_disabled">Sinkronkan patch keamanan dinonaktifkan</string>
+    <string name="output_script_only_enabled">Mode hanya skrip diaktifkan</string>
+    <string name="output_script_only_disabled">Mode hanya skrip dinonaktifkan</string>
     <!-- Device list dialog -->
     <string name="device_list_title">Pilih Perangkat</string>
     <string name="device_list_random">Acak</string>
@@ -33,18 +103,16 @@
     <string name="device_list_button_cancel">Batal</string>
     <string name="device_list_button_autopif">Autopif</string>
     <string name="device_list_button_github">GitHub</string>
-    <!-- Help dialog -->
-    <string name="help_title">Bantuan</string>
-    <string name="help_spoof_build">Spoof build di pif.prop (Diaktifkan secara default).</string>
-    <string name="help_spoof_props">Spoof properti sistem (Diaktifkan secara default).</string>
-    <string name="help_spoof_provider">Penyedia keystore kustom, aktifkan jika tidak menggunakan TrickyStore atau TEESimulator.</string>
-    <string name="help_spoof_signature">Spoof tanda tangan ROM, aktifkan jika ROM Anda ditandatangani dengan testkey. Anda dapat memeriksa tanda tangan ROM dengan menjalankan perintah ini:</string>
-    <string name="help_spoof_sdk">Spoof versi SDK ke 32 jika perangkat Anda menjalankan Android 13 atau lebih tinggi, tidak akan berpengaruh jika perangkat Anda menjalankan Android 12 atau lebih rendah. Opsi ini dapat menyebabkan ketidakstabilan (Dinonaktifkan secara default).</string>
-    <string name="help_play_store">Untuk opsi dengan Play Store lakukan spoofing ke Play Store (com.android.vending), jika tidak maka spoofing ke Droidguard (com.google.android.gms.unstable).</string>
-    <string name="help_fetch_github">Melalui GitHub, Autopif dijalankan di GitHub action sekali sehari, cepat dan andal.</string>
-    <string name="help_fetch_autopif">Melalui Autopif, Autopif dijalankan secara lokal dan real time, bisa bermasalah di beberapa perangkat.</string>
-    <string name="help_view">Lihat pif.prop aktif saat ini</string>
-    <string name="help_auto_security_patch">Sinkronkan tanggal patch keamanan di pif.prop dengan patch keamanan TrickyStore secara otomatis.</string>
-    <string name="help_script_only_mode">Menonaktifkan sementara injeksi ke Droidguard dan PlayStore, berlaku langsung. Aktifkan ini jika Anda hanya membutuhkan penanganan properti sensitif dari PIF.</string>
+    <!-- Help / Documentation dialog -->
+    <string name="help_title">Dokumentasi</string>
+    <string name="help_spoof_build">Spoof bidang java android.os.Build / Build.VERSION.</string>
+    <string name="help_spoof_props">Spoof properti sistem per proses.</string>
+    <string name="help_spoof_provider">Ganti penyedia AndroidKeyStore untuk memblokir atestasi kunci perangkat keras (nonaktifkan saat menggunakan TrickyStore).</string>
+    <string name="help_spoof_signature">Spoof tanda tangan ROM saat ROM Anda ditandatangani dengan testkey. Periksa tanda tangan ROM Anda dengan:</string>
+    <string name="help_fetch_github">Melalui GitHub: mengambil pif.prop yang sudah dibuat sebelumnya, cepat dan andal.</string>
+    <string name="help_fetch_autopif">Melalui Autopif: menjalankan autopif.sh secara lokal dan real time untuk mengambil langsung dari Google.</string>
+    <string name="help_auto_security_patch">Sinkronkan SECURITY_PATCH dari pif.prop ke TrickyStore secara otomatis.</string>
+    <string name="help_auto_security_patch_note">PIF hanya akan memperbarui patch sistem (juga dikenal sebagai patch OS di beberapa runtime); patch boot dan patch vendor akan tetap tidak berubah.</string>
+    <string name="help_script_only_mode">Nonaktifkan injeksi Zygisk sambil tetap menjaga penanganan properti sensitif skrip boot tetap aktif, berlaku segera.</string>
     <string name="help_close">Tutup</string>
 </resources>

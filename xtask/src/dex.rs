@@ -15,7 +15,7 @@ pub fn build_dex(root: &Path, sdk_dir: &Path, out_dex: &Path, verbose: bool) -> 
         bail!("Gradle wrapper not found at {}", gradlew.display());
     }
 
-    println!("==> Building classes.dex via Gradle (:dex:minifyReleaseWithR8)");
+    println!("==> Building classes.dex via Gradle");
     let mut cmd = Command::new(&gradlew);
     cmd.current_dir(root)
         .env("ANDROID_HOME", sdk_dir)
@@ -47,6 +47,6 @@ pub fn build_dex(root: &Path, sdk_dir: &Path, out_dex: &Path, verbose: bool) -> 
         .with_context(|| format!("failed to copy {} -> {}", produced.display(), out_dex.display()))?;
 
     let size_kib = fs::metadata(out_dex)?.len() as f64 / 1024.0;
-    println!("  [ok] classes.dex ({size_kib:.1} KiB, R8 minified)");
+    println!("  [ok] classes.dex ({size_kib:.1} KiB)");
     Ok(())
 }

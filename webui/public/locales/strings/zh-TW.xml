@@ -1,30 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Action button -->
-    <string name="action_fetch">取得</string>
-    <string name="action_view">檢視</string>
-    <string name="action_auto_security_patch">自動同步安全性更新</string>
+    <!-- Home page -->
+    <string name="status_working">運作中</string>
+    <string name="status_working_none">目前沒有執行中的目標應用程式</string>
+    <string name="status_injected_one">已注入 1 個應用程式</string>
+    <string name="status_injected_many">已注入 {} 個應用程式</string>
+    <string name="status_script_only">僅腳本模式</string>
+    <string name="status_script_only_detail">未進行注入</string>
+    <string name="status_updated">模組已更新</string>
+    <string name="status_updated_detail">重新啟動後生效</string>
+    <string name="status_no_config">找不到設定檔</string>
+    <string name="status_no_config_detail">請確認 pif.prop 與 pif.config.prop 存在</string>
+    <string name="status_inject_failed">注入失敗</string>
+    <string name="status_inject_failed_detail">檢視日誌以瞭解詳細資訊</string>
+    <string name="status_inactive">未啟用</string>
+    <string name="status_inactive_detail">Zygisk 模組未執行</string>
+    <string name="home_global_config">全域設定</string>
+    <string name="home_custom_config">自訂設定</string>
     <string name="action_script_only_mode">僅腳本模式</string>
-    <!-- Terminal -->
+    <string name="home_documentation">說明文件</string>
+    <string name="home_logs">日誌</string>
+    <string name="home_language">語言</string>
+    <!-- Global configuration page -->
+    <string name="action_fetch">取得</string>
+    <string name="action_auto_security_patch">同步安全性更新</string>
+    <string name="global_pif_empty">找不到 pif.prop。點選「取得」或「匯入」以建立。</string>
+    <!-- Custom configuration page -->
+    <string name="custom_section_global">全域</string>
+    <string name="custom_add_global_override">新增全域覆寫</string>
+    <string name="custom_add_config">新增設定</string>
+    <string name="custom_remove">移除</string>
+    <string name="custom_add_target">新增目標</string>
+    <string name="custom_reset_config">重設設定</string>
+    <string name="custom_reset_confirm_title">重設設定？</string>
+    <string name="custom_reset_confirm_body">這將會使用 GitHub 上的預設設定覆蓋 pif.config.prop。所有自訂全域覆寫與個別應用程式規則都將遺失。</string>
+    <string name="custom_remove_app_title">移除應用程式設定？</string>
+    <string name="custom_remove_app_body">移除 {} 的所有自訂規則？</string>
+    <string name="custom_empty_global">尚未設定自訂全域覆寫。</string>
+    <string name="custom_empty_apps">尚未設定任何應用程式。</string>
+    <!-- Master config names -->
+    <string name="master_build">偽裝 Build</string>
+    <string name="master_prop">偽裝屬性</string>
+    <string name="master_provider">偽裝提供者</string>
+    <string name="master_signature">偽裝簽章</string>
+    <!-- Config dialogs -->
+    <string name="dialog_global_override_title">全域</string>
+    <string name="dialog_master_config">主設定</string>
+    <string name="dialog_sub_config">子設定</string>
+    <string name="dialog_type">類型</string>
+    <string name="dialog_key">鍵</string>
+    <string name="dialog_value">值</string>
+    <string name="dialog_add_entry">新增項目</string>
+    <string name="dialog_cancel">取消</string>
+    <string name="dialog_confirm">確認</string>
+    <string name="dialog_remove">移除</string>
+    <string name="dialog_add">新增</string>
+    <!-- App picker dialog -->
+    <string name="app_picker_title">設定新應用程式</string>
+    <string name="app_picker_search_label">套件或處理程序名稱</string>
+    <string name="app_picker_invalid_name">無效的套件或處理程序名稱</string>
+    <string name="app_picker_already_configured">已設定</string>
+    <string name="app_picker_loading">正在載入應用程式...</string>
+    <string name="app_picker_empty">沒有相符的已安裝應用程式</string>
+    <string name="app_picker_show_system">顯示系統應用程式</string>
+    <!-- Import / Export menu -->
+    <string name="menu_import">匯入</string>
+    <string name="menu_export">匯出</string>
+    <string name="snackbar_import_success">已成功匯入 {}</string>
+    <string name="snackbar_import_failed">匯入 {} 失敗</string>
+    <string name="snackbar_export_success">已匯出 {}</string>
+    <string name="snackbar_export_failed">匯出 {} 失敗</string>
+    <!-- Language dialog -->
+    <string name="language_title">語言</string>
+    <string name="language_system">跟隨系統</string>
+    <!-- Terminal & Logs -->
     <string name="terminal_clear">清除</string>
-    <!-- Terminal output -->
+    <string name="terminal_save_log">儲存日誌</string>
+    <string name="terminal_title_fetch">取得 pif.prop</string>
+    <string name="terminal_title_autopif">Autopif</string>
+    <!-- Notifications / Output -->
     <string name="output_enabled">已啟用</string>
     <string name="output_disabled">已停用</string>
-    <string name="output_error_enable_failed">啟用失敗</string>
-    <string name="output_error_disable_failed">停用失敗</string>
+    <string name="output_error_save_failed">儲存設定失敗</string>
     <string name="output_error_read_pif_prop">讀取 pif.prop 失敗</string>
     <string name="output_error_write_pif_prop">寫入 pif.prop 失敗</string>
-    <string name="output_error_load_spoof_config">載入偽裝設定失敗</string>
-    <string name="output_warning_third_party_tools">警告：請勿使用第三方工具取得 pif.prop</string>
-    <string name="output_reset_pif_prop">成功重設 pif.prop</string>
-    <string name="output_error_reset_failed">重設 pif.prop 失敗</string>
-    <string name="output_spoofVendingSdk_spoofVendingBuild">啟用 spoofVendingBuild 時，spoofVendingSdk 將不會生效。</string>
+    <string name="output_reset_config_success">設定已重設為預設值</string>
+    <string name="output_error_reset_failed">重設設定失敗</string>
     <string name="output_fetching_from_github">正在從 GitHub 取得 pif.prop...</string>
     <string name="output_error_fetching_pif_prop">取得 pif.prop 失敗</string>
+    <string name="output_autopif_updated">autopif.sh 已更新</string>
     <string name="output_oudated_pif_prop">pif.prop 可能已過期，建議重新更新一次。</string>
     <string name="output_selinux_permissive">SELinux 狀態為寬鬆模式。</string>
-    <string name="output_testkey">ROM 使用 testkey 簽章，建議啟用 spoofSignature。</string>
-    <string name="output_releasekey">ROM 使用 releasekey 簽章，無須啟用 spoofSignature。</string>
+    <string name="output_sync_security_patch_enabled">已啟用同步安全性更新</string>
+    <string name="output_sync_security_patch_disabled">已停用同步安全性更新</string>
+    <string name="output_script_only_enabled">已啟用僅腳本模式</string>
+    <string name="output_script_only_disabled">已停用僅腳本模式</string>
     <!-- Device list dialog -->
     <string name="device_list_title">選擇裝置</string>
     <string name="device_list_random">隨機</string>
@@ -33,18 +103,16 @@
     <string name="device_list_button_cancel">取消</string>
     <string name="device_list_button_autopif">Autopif</string>
     <string name="device_list_button_github">GitHub</string>
-    <!-- Help dialog -->
-    <string name="help_title">說明</string>
-    <string name="help_spoof_build">偽裝 pif.prop 內的屬性，預設啟用。</string>
-    <string name="help_spoof_props">偽裝系統屬性（預設啟用）。</string>
-    <string name="help_spoof_provider">自訂 keystore 提供者，未使用 TrickyStore 或 TEESimulator 時請啟用。</string>
-    <string name="help_spoof_signature">偽裝 ROM 簽章，當您的 ROM 以 testkey 簽章時請啟用。您可執行下列指令檢查您的 ROM 簽章：</string>
-    <string name="help_spoof_sdk">若您的裝置運行 Android 13 或以上版本，會將 SDK 版本偽裝為 32；若為 Android 12 或以下則不會生效。此選項可能導致系統不穩定，預設停用。</string>
-    <string name="help_play_store">標有 Play Store 的選項會偽裝至 Play Store（com.android.vending），否則會偽裝至 Droidguard（com.google.android.gms.unstable）。</string>
-    <string name="help_fetch_github">透過 GitHub，autopif 會在 GitHub Action 中每日執行一次，速度快且穩定。</string>
-    <string name="help_fetch_autopif">透過 autopif，會在本機即時執行，部分裝置可能出現問題。</string>
-    <string name="help_view">檢視目前使用的 pif.prop</string>
-    <string name="help_auto_security_patch">自動將 pif.prop 內的安全性更新日期與 TrickyStore 同步。</string>
-    <string name="help_script_only_mode">暫時停用注入至 DroidGuard 與 Play Store，立即生效。僅需處理 PIF 敏感屬性時可啟用此選項。</string>
+    <!-- Help / Documentation dialog -->
+    <string name="help_title">說明文件</string>
+    <string name="help_spoof_build">偽裝 Java 的 android.os.Build / Build.VERSION 欄位。</string>
+    <string name="help_spoof_props">依處理程序偽裝系統屬性。</string>
+    <string name="help_spoof_provider">替換 AndroidKeyStore 提供者以阻擋硬體金鑰證明（使用 TrickyStore 時請停用）。</string>
+    <string name="help_spoof_signature">當您的 ROM 以 testkey 簽章時偽裝 ROM 簽章。可使用下列指令檢查 ROM 簽章：</string>
+    <string name="help_fetch_github">透過 GitHub：取得預先建置的 pif.prop，快速且穩定。</string>
+    <string name="help_fetch_autopif">透過 Autopif：在本機即時執行 autopif.sh，直接從 Google 取得。</string>
+    <string name="help_auto_security_patch">自動將 pif.prop 中的 SECURITY_PATCH 同步至 TrickyStore。</string>
+    <string name="help_auto_security_patch_note">PIF 只會更新系統修補程式（在部分執行環境中也稱為 OS 修補程式）；開機修補程式與廠商修補程式將保持不變。</string>
+    <string name="help_script_only_mode">停用 Zygisk 注入並保持開機腳本對敏感屬性的處理作用，立即生效。</string>
     <string name="help_close">關閉</string>
 </resources>

@@ -1,30 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Action button -->
-    <string name="action_fetch">Fetch</string>
-    <string name="action_view">View</string>
-    <string name="action_auto_security_patch">Auto security patch</string>
+    <!-- Home page -->
+    <string name="status_working">Working</string>
+    <string name="status_working_none">No target app is running</string>
+    <string name="status_injected_one">Injected into 1 app</string>
+    <string name="status_injected_many">Injected into {} apps</string>
+    <string name="status_script_only">Script-only mode</string>
+    <string name="status_script_only_detail">Not injecting</string>
+    <string name="status_updated">Module updated</string>
+    <string name="status_updated_detail">Reboot to take effect</string>
+    <string name="status_no_config">Config not found</string>
+    <string name="status_no_config_detail">Ensure pif.prop and pif.config.prop exist</string>
+    <string name="status_inject_failed">Injection failed</string>
+    <string name="status_inject_failed_detail">Check logs for details</string>
+    <string name="status_inactive">Not active</string>
+    <string name="status_inactive_detail">Zygisk module is not running</string>
+    <string name="home_global_config">Global configuration</string>
+    <string name="home_custom_config">Custom configuration</string>
     <string name="action_script_only_mode">Script only mode</string>
-    <!-- Terminal -->
-    <string name="terminal_clear">clear</string>
-    <!-- Terminal output -->
-    <string name="output_enabled">Enable</string>
-    <string name="output_disabled">Disable</string>
-    <string name="output_error_enable_failed">Failed to enable</string>
-    <string name="output_error_disable_failed">Failed to disable</string>
+    <string name="home_documentation">Documentation</string>
+    <string name="home_logs">Logs</string>
+    <string name="home_language">Language</string>
+    <!-- Global configuration page -->
+    <string name="action_fetch">Fetch</string>
+    <string name="action_auto_security_patch">Sync security patch</string>
+    <string name="global_pif_empty">No pif.prop found. Tap Fetch or Import to create one.</string>
+    <!-- Custom configuration page -->
+    <string name="custom_section_global">Global</string>
+    <string name="custom_add_global_override">Add a global override</string>
+    <string name="custom_add_config">Add config</string>
+    <string name="custom_remove">Remove</string>
+    <string name="custom_add_target">Add Target</string>
+    <string name="custom_reset_config">Reset configuration</string>
+    <string name="custom_reset_confirm_title">Reset configuration?</string>
+    <string name="custom_reset_confirm_body">This will replace pif.config.prop with the default configuration from GitHub. All custom global overrides and per-app rules will be lost.</string>
+    <string name="custom_remove_app_title">Remove app configuration?</string>
+    <string name="custom_remove_app_body">Remove all custom rules for {}?</string>
+    <string name="custom_empty_global">No custom global overrides configured.</string>
+    <string name="custom_empty_apps">No apps configured yet.</string>
+    <!-- Master config names -->
+    <string name="master_build">Spoof Build</string>
+    <string name="master_prop">Spoof Prop</string>
+    <string name="master_provider">Spoof Provider</string>
+    <string name="master_signature">Spoof Signature</string>
+    <!-- Config dialogs -->
+    <string name="dialog_global_override_title">Global</string>
+    <string name="dialog_master_config">Master configuration</string>
+    <string name="dialog_sub_config">Sub-configuration</string>
+    <string name="dialog_type">Type</string>
+    <string name="dialog_key">Key</string>
+    <string name="dialog_value">Value</string>
+    <string name="dialog_add_entry">Add entry</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_confirm">Confirm</string>
+    <string name="dialog_remove">Remove</string>
+    <string name="dialog_add">Add</string>
+    <!-- App picker dialog -->
+    <string name="app_picker_title">Configure new app</string>
+    <string name="app_picker_search_label">Package or process name</string>
+    <string name="app_picker_invalid_name">Invalid package or process name</string>
+    <string name="app_picker_already_configured">Already configured</string>
+    <string name="app_picker_loading">Loading apps...</string>
+    <string name="app_picker_empty">No matching installed apps</string>
+    <string name="app_picker_show_system">Show system apps</string>
+    <!-- Import / Export menu -->
+    <string name="menu_import">Import</string>
+    <string name="menu_export">Export</string>
+    <string name="snackbar_import_success">Imported {} successfully</string>
+    <string name="snackbar_import_failed">Failed to import {}</string>
+    <string name="snackbar_export_success">Exported {}</string>
+    <string name="snackbar_export_failed">Failed to export {}</string>
+    <!-- Language dialog -->
+    <string name="language_title">Language</string>
+    <string name="language_system">Follow system</string>
+    <!-- Terminal & Logs -->
+    <string name="terminal_clear">Clear</string>
+    <string name="terminal_save_log">Save log</string>
+    <string name="terminal_title_fetch">Fetch pif.prop</string>
+    <string name="terminal_title_autopif">Autopif</string>
+    <!-- Notifications / Output -->
+    <string name="output_enabled">Enabled</string>
+    <string name="output_disabled">Disabled</string>
+    <string name="output_error_save_failed">Failed to save configuration</string>
     <string name="output_error_read_pif_prop">Failed to read pif.prop</string>
     <string name="output_error_write_pif_prop">Failed to write pif.prop</string>
-    <string name="output_error_load_spoof_config">Failed to load spoof config</string>
-    <string name="output_warning_third_party_tools">Warning: do not use third party tools to fetch pif.prop</string>
-    <string name="output_reset_pif_prop">Succesfully reset pif.prop</string>
-    <string name="output_error_reset_failed">Failed to reset pif.prop</string>
-    <string name="output_spoofVendingSdk_spoofVendingBuild">spoofVendingSdk will not take effect when spoofVendingBuild is enabled.</string>
+    <string name="output_reset_config_success">Configuration reset to defaults</string>
+    <string name="output_error_reset_failed">Failed to reset configuration</string>
     <string name="output_fetching_from_github">Fetching pif.prop from GitHub...</string>
     <string name="output_error_fetching_pif_prop">Failed to fetch pif.prop</string>
+    <string name="output_autopif_updated">autopif.sh updated</string>
     <string name="output_oudated_pif_prop">pif.prop is likely outdated, consider fetching once to update it.</string>
     <string name="output_selinux_permissive">SELinux status is permissive.</string>
-    <string name="output_testkey">ROM signed with testkey, enable spoofSignature is recommended.</string>
-    <string name="output_releasekey">ROM signed with releasekey, enabling spoofSignature might not be useful.</string>
+    <string name="output_sync_security_patch_enabled">Sync security patch enabled</string>
+    <string name="output_sync_security_patch_disabled">Sync security patch disabled</string>
+    <string name="output_script_only_enabled">Script only mode enabled</string>
+    <string name="output_script_only_disabled">Script only mode disabled</string>
     <!-- Device list dialog -->
     <string name="device_list_title">Select Device</string>
     <string name="device_list_random">Random</string>
@@ -33,18 +103,16 @@
     <string name="device_list_button_cancel">Cancel</string>
     <string name="device_list_button_autopif">Autopif</string>
     <string name="device_list_button_github">GitHub</string>
-    <!-- Help dialog -->
-    <string name="help_title">Help</string>
-    <string name="help_spoof_build">Spoof field in pif.prop (Enabled by default).</string>
-    <string name="help_spoof_props">Spoof system properties (Enabled by default).</string>
-    <string name="help_spoof_provider">Custom keystore provider, enable when not using TrickyStore or TEESimulator.</string>
-    <string name="help_spoof_signature">Spoof ROM signature, enable when your ROM is signed by testkey. You can check your ROM signature by running this command:</string>
-    <string name="help_spoof_sdk">Spoof SDK version to 32 if your device runs Android 13 or higher, it will not take effect if your device is running Android 12 or lower. This option can cause instability (Disabled by default).</string>
-    <string name="help_play_store">For option with Play Store do spoofing to Play Store (com.android.vending), else spoofing to Droidguard (com.google.android.gms.unstable).</string>
-    <string name="help_fetch_github">Via GitHub, Autopif run in GitHub action once a day, fast and reliable.</string>
-    <string name="help_fetch_autopif">Via Autopif, Autopif run locally in real time, could be problematic in some devices.</string>
-    <string name="help_view">View current active pif.prop</string>
-    <string name="help_auto_security_patch">Sync security patch date in pif.prop with TrickyStore security patch automatically.</string>
-    <string name="help_script_only_mode">Temporary disable injection to Droidguard and PlayStore, take effect immediately. Enable this when you only need sensitive prop handling from PIF.</string>
+    <!-- Help / Documentation dialog -->
+    <string name="help_title">Documentation</string>
+    <string name="help_spoof_build">Spoof java android.os.Build / Build.VERSION fields.</string>
+    <string name="help_spoof_props">Spoof per-process system properties.</string>
+    <string name="help_spoof_provider">Replace the AndroidKeyStore provider to block hardware key attestation (disable when using TrickyStore).</string>
+    <string name="help_spoof_signature">Spoof ROM signature when your ROM is signed with testkey. Check your ROM signature with:</string>
+    <string name="help_fetch_github">Via GitHub: fetches pre-built pif.prop, fast and reliable.</string>
+    <string name="help_fetch_autopif">Via Autopif: runs autopif.sh locally in real time to fetch directly from Google.</string>
+    <string name="help_auto_security_patch">Sync SECURITY_PATCH from pif.prop to TrickyStore automatically.</string>
+    <string name="help_auto_security_patch_note">PIF will only update the system patch (aka OS patch in some runtimes); boot patch and vendor patch will remain unchanged.</string>
+    <string name="help_script_only_mode">Disable Zygisk injection while keeping boot script sensitive prop handling active, take effect immediately.</string>
     <string name="help_close">Close</string>
 </resources>

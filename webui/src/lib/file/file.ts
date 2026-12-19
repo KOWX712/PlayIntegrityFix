@@ -8,4 +8,5 @@ export abstract class File {
   abstract delete(path: string): Promise<void>
   abstract createFile(path: string): Promise<void>
   abstract createDirectory(dir: string): Promise<void>
+  abstract setExecutable(path: string, executable?: boolean, ownerOnly?: boolean): Promise<void>
 }

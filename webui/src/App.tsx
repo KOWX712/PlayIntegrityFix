@@ -1,277 +1,356 @@
-import { useEffect, useState, useRef, useCallback } from 'react'
-import { i18n } from './lib/I18n'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Download } from './components/Icon'
+import { SnackbarProvider, useSnackbar } from './components/Snackbar'
+import { SCRIPT_ONLY_FLAG, SYNC_SECURITY_PATCH_FLAG } from './constant'
+import { useI18n } from './hooks/useI18n'
+import { NavigationProvider, useNavigation, type TerminalTask } from './hooks/useNavigation'
+import { getInstalledPackageSet, loadInstalledApps } from './lib/AppLoader'
 import { Cli } from './lib/Cli'
 import { file } from './lib/file'
-import { Terminal } from './lib/Terminal'
-import { PifConfig } from './lib/PifConfig'
-import { Update } from './lib/Update'
-import Header from './components/Header'
-import FilterGroup from './components/FilterGroup'
-import SwitchItem from './components/SwitchItem'
-import TerminalView from './components/Terminal'
-import Layout from './components/Layout'
-import FetchDialog from './components/dialog/FetchDialog'
-import HelpDialog from './components/dialog/HelpDialog'
-import type { MdDialog } from '@material/web/dialog/dialog.js'
-import { spoofConfig } from './data/spoofConfig'
-import { PROP } from './lib/PROP'
-import type { DeviceInfo, OutputLine } from './types'
-import { AUTO_SECURITY_PATCH_FLAG, SCRIPT_ONLY_FLAG } from './constant'
-import { useHistory } from './hooks/useHistory'
+import { i18n } from './lib/I18n'
+import { createEmptyUserConfig, parsePifPropMap, PifConfigService } from './lib/PifConfig'
+import { UpdateService } from './lib/Update'
+import CustomConfigPage from './pages/CustomConfigPage'
+import GlobalConfigPage from './pages/GlobalConfigPage'
+import HomePage from './pages/HomePage'
+import TerminalPage, { type TerminalAction } from './pages/TerminalPage'
+import type { DeviceInfo, ModuleInfo, OutputLine, UserConfigData } from './types'
 
-export default function App() {
-  const [terminal] = useState(() => new Terminal())
-  const [pifConfig, setPifConfig] = useState<PifConfig | null>(null)
-  const [updater, setUpdater] = useState<Update | null>(null)
+function AppContent() {
+  const { route, routeKey, direction } = useNavigation()
+  const { t } = useI18n()
+  const snackbar = useSnackbar()
 
-  const [, setOutputLines] = useState<OutputLine[]>(terminal.lines)
-  const [configValues, setConfigValues] = useState<Record<string, boolean>>({})
+  const [moduleInfo, setModuleInfo] = useState<ModuleInfo | null>(null)
+  const [pifPropRaw, setPifPropRaw] = useState('')
+  const [userConfig, setUserConfig] = useState<UserConfigData>(createEmptyUserConfig)
+  const [scriptOnly, setScriptOnly] = useState(false)
+  const [securityPatch, setSecurityPatch] = useState({ supported: false, enabled: false })
   const [devices, setDevices] = useState<DeviceInfo[]>([])
   const [selectedDevice, setSelectedDevice] = useState<DeviceInfo | null>(null)
-  const [securityPatch, setSecurityPatch] = useState({ supported: false, enabled: false })
-  const [scriptOnly, setScriptOnly] = useState(false)
-  const [shellRunning, setShellRunning] = useState(terminal.shellRunning)
   const [deviceListError, setDeviceListError] = useState(false)
+  const [installedPkgSet, setInstalledPkgSet] = useState<Set<string> | null>(() =>
+    getInstalledPackageSet(),
+  )
 
-  const deviceDialogRef = useRef<MdDialog | null>(null)
-  const helpDialogRef = useRef<MdDialog | null>(null)
-  const initialDeviceRef = useRef<string | null>(null)
-  const history = useHistory()
+  const devicesLoadedRef = useRef(false)
+  const devicesLoadingRef = useRef(false)
+  const initialModelRef = useRef<string | null>(null)
 
-  // Subscribe to terminal changes
-  useEffect(() => {
-    const unsubLines = terminal.subscribe(setOutputLines)
-    const unsubShell = terminal.onShellStateChange(setShellRunning)
-    return () => {
-      unsubLines()
-      unsubShell()
+  const refreshModuleInfo = useCallback(async () => {
+    try {
+      const info = await Cli.loadModuleInfo()
+      setModuleInfo((prev) =>
+        prev &&
+        prev.version === info.version &&
+        prev.versionCode === info.versionCode &&
+        prev.description === info.description
+          ? prev
+          : info,
+      )
+    } catch {
+      /* ignore */
     }
-  }, [terminal])
-
-  const [translationRev, bumpTranslationRev] = useState(0)
-  useEffect(() => {
-    return i18n.subscribe(() => bumpTranslationRev(n => n + 1))
   }, [])
 
-  // Init on mount
-  useEffect(() => {
-    const init = async () => {
-      // Load translations first (needed for UI labels)
-      await i18n.loadTranslations()
-      // Init PifConfig (reads config in constructor, resets on failure)
-      const pc = new PifConfig(terminal)
-      setPifConfig(pc)
-      await pc.waitForInit()
-
-      // Init Update (starts autopif OTA in constructor)
-      const up = new Update(terminal, pc)
-      setUpdater(up)
-
-      // Read config values for UI
-      const boolMap: Record<string, boolean> = {}
-      spoofConfig.forEach(item => {
-        boolMap[item.config] = !!pc.getConfig(item.config)
-      })
-      setConfigValues(boolMap)
-
-      const modelVal = pc.config.MODEL
-      if (modelVal) {
-        initialDeviceRef.current = String(modelVal)
+  const refreshPifProp = useCallback(async () => {
+    try {
+      const raw = await PifConfigService.readPifPropRaw()
+      setPifPropRaw(raw)
+      const map = parsePifPropMap(raw)
+      if (map.MODEL) {
+        initialModelRef.current = map.MODEL
       }
+    } catch {
+      /* ignore */
+    }
+  }, [])
 
-      // Auto security patch
-      try {
-        const tsDir = await file.isDirectory('/data/adb/modules/tricky_store')
-        const tsDisabled = await file.exist('/data/adb/modules/tricky_store/disable')
-        const supported = tsDir && !tsDisabled
-        const enabled = supported && await file.exist(AUTO_SECURITY_PATCH_FLAG)
+  const refreshUserConfig = useCallback(async () => {
+    try {
+      const cfg = await PifConfigService.readUserConfig()
+      setUserConfig(cfg)
+    } catch {
+      /* ignore */
+    }
+  }, [])
 
-        setSecurityPatch({ supported, enabled })
-        if (!supported) await file.delete(AUTO_SECURITY_PATCH_FLAG).catch(() => {})
-      } catch { /* ignore */ }
+  const refreshSecurityPatch = useCallback(async () => {
+    try {
+      const tsDir = await file.isDirectory('/data/adb/modules/tricky_store')
+      const tsDisabled = await file.exist('/data/adb/modules/tricky_store/disable')
+      const supported = tsDir && !tsDisabled
+      const enabled = supported && (await file.exist(SYNC_SECURITY_PATCH_FLAG))
+      setSecurityPatch({ supported, enabled })
+      if (!supported) {
+        await file.delete(SYNC_SECURITY_PATCH_FLAG).catch(() => {})
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [])
 
-      // Script only
-      try {
-        const so = await file.exist(SCRIPT_ONLY_FLAG)
-        setScriptOnly(so)
-        if (so) terminal.setShellRunning(true)
-      } catch { /* ignore */ }
-
-      // Device list
-      try {
-        const devs = await up.fetchDeviceList()
+  const ensureDevicesLoaded = useCallback(() => {
+    if (devicesLoadedRef.current || devicesLoadingRef.current) return
+    devicesLoadingRef.current = true
+    setDeviceListError(false)
+    UpdateService.fetchDeviceList()
+      .then((devs) => {
         setDevices(devs)
         if (devs.length === 0) {
           setDeviceListError(true)
-        } else if (initialDeviceRef.current) {
-          const match = devs.find(d => d.model === initialDeviceRef.current || d.product === initialDeviceRef.current)
-          if (match) setSelectedDevice(match)
+        } else {
+          devicesLoadedRef.current = true
+          const model = initialModelRef.current
+          if (model) {
+            const match = devs.find((d) => d.model === model || d.product === model)
+            if (match) setSelectedDevice(match)
+          }
         }
-      } catch { setDeviceListError(true) }
+      })
+      .catch(() => {
+        setDeviceListError(true)
+      })
+      .finally(() => {
+        devicesLoadingRef.current = false
+      })
+  }, [])
 
-      // Notifications
+  // Initial startup load & non-blocking health checks
+  useEffect(() => {
+    let active = true
+
+    const init = async () => {
+      await i18n.loadTranslations()
+      if (!active) return
+
+      const [info, propRaw, cfg] = await Promise.all([
+        Cli.loadModuleInfo().catch(() => null),
+        PifConfigService.readPifPropRaw().catch(() => ''),
+        PifConfigService.readUserConfig().catch(createEmptyUserConfig),
+      ])
+      if (!active) return
+
+      setModuleInfo(info)
+      setPifPropRaw(propRaw)
+      setUserConfig(cfg)
+
+      const propMap = parsePifPropMap(propRaw)
+      if (propMap.MODEL) {
+        initialModelRef.current = propMap.MODEL
+      }
+
+      // Parallel background loads
+      refreshSecurityPatch()
+      file
+        .exist(SCRIPT_ONLY_FLAG)
+        .then((so) => active && setScriptOnly(so))
+        .catch(() => {})
+
+      loadInstalledApps()
+        .then(() => {
+          if (active) setInstalledPkgSet(getInstalledPackageSet())
+        })
+        .catch(() => {})
+
+      // Startup warnings via snackbar
+      const warnings: string[] = []
       try {
         const selinux = await Cli.checkSELinux()
         if (selinux === 'Permissive') {
-          terminal.output('[!] ' + i18n.t('output_selinux_permissive'), true)
+          warnings.push(i18n.t('output_selinux_permissive', 'SELinux status is permissive.'))
         }
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
 
       try {
         const outdated = await Cli.checkPropDate()
         if (outdated === 'outdated') {
-          terminal.output('[!] ' + i18n.t('output_oudated_pif_prop'), true)
+          warnings.push(
+            i18n.t(
+              'output_oudated_pif_prop',
+              'pif.prop is likely outdated, consider fetching once to update it.',
+            ),
+          )
         }
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
 
-      try {
-        const sig = await Cli.checkRomSignature()
-        if (sig) {
-          const spoofSig = pc.getConfig('spoofSignature')
-          if (sig === 'testkey' && !spoofSig) {
-            terminal.output('[!] ' + i18n.t('output_testkey'))
-          } else if (sig === 'releasekey' && spoofSig) {
-            terminal.output('[+] ' + i18n.t('output_releasekey'))
-          }
-        }
-      } catch { /* ignore */ }
+      if (active && warnings.length > 0) {
+        snackbar.show(warnings.join('\n'), false, 5000)
+      }
     }
 
     init()
-  }, [terminal])
+    return () => {
+      active = false
+    }
+  }, [refreshSecurityPatch, snackbar])
 
-  // Spoof config toggle
-  const handleToggle = useCallback(async (config: string, value: boolean) => {
-    if (shellRunning || scriptOnly) return
-    const pc = pifConfig
-    if (!pc) return
-
-    terminal.setShellRunning(true)
-    try {
-      await pc.setConfig(config, value)
-      Cli.killGms()
-      setConfigValues(prev => ({ ...prev, [config]: value }))
-      if (config === 'spoofSignature') {
-        const sig = await Cli.checkRomSignature()
-        if (sig === 'testkey' && !value) {
-          terminal.output('[!] ' + i18n.t('output_testkey'))
-        } else if (sig === 'releasekey' && value) {
-          terminal.output('[+] ' + i18n.t('output_releasekey'))
+  const handleToggleScriptOnly = useCallback(
+    async (enabled: boolean) => {
+      try {
+        await PifConfigService.ensureConfigDir()
+        if (enabled) {
+          await file.createFile(SCRIPT_ONLY_FLAG)
+        } else {
+          await file.delete(SCRIPT_ONLY_FLAG)
         }
+        const actual = await file.exist(SCRIPT_ONLY_FLAG)
+        setScriptOnly(actual)
+        snackbar.show(
+          actual
+            ? i18n.t('output_script_only_enabled', 'Script only mode enabled')
+            : i18n.t('output_script_only_disabled', 'Script only mode disabled'),
+          true,
+        )
+      } catch {
+        snackbar.show(i18n.t('output_error_save_failed', 'Failed to save configuration'), false)
       }
-      if ((config === 'spoofVendingBuild' || config === 'spoofVendingSdk') && pc.getConfig('spoofVendingBuild') && pc.getConfig('spoofVendingSdk')) {
-        terminal.output('[!] ' + i18n.t('output_spoofVendingSdk_spoofVendingBuild'))
+    },
+    [snackbar],
+  )
+
+  const handleToggleSecurityPatch = useCallback(
+    async (enabled: boolean) => {
+      try {
+        await Cli.toggleAutoSecurityPatch(enabled)
+        const actual = await file.exist(SYNC_SECURITY_PATCH_FLAG)
+        setSecurityPatch((prev) => ({ ...prev, enabled: actual }))
+        snackbar.show(
+          actual
+            ? i18n.t('output_sync_security_patch_enabled', 'Sync security patch enabled')
+            : i18n.t('output_sync_security_patch_disabled', 'Sync security patch disabled'),
+          true,
+        )
+      } catch {
+        snackbar.show(i18n.t('output_error_save_failed', 'Failed to save configuration'), false)
       }
+    },
+    [snackbar],
+  )
+
+  const handleSaveUserConfig = useCallback(
+    async (next: UserConfigData): Promise<boolean> => {
+      try {
+        await PifConfigService.writeUserConfig(next)
+        setUserConfig(next)
+        return true
+      } catch {
+        snackbar.show(i18n.t('output_error_save_failed', 'Failed to save configuration'), false)
+        return false
+      }
+    },
+    [snackbar],
+  )
+
+  const handleResetUserConfig = useCallback(async (): Promise<boolean> => {
+    try {
+      const fresh = await PifConfigService.resetUserConfig()
+      setUserConfig(fresh)
+      return true
     } catch {
-      terminal.output(`[!] ${value ? i18n.t('output_error_enable_failed') : i18n.t('output_error_disable_failed')}: ${config}`, true)
+      return false
     }
-    terminal.setShellRunning(false)
-  }, [shellRunning, scriptOnly, terminal, pifConfig])
+  }, [])
 
-  // Action: show device dialog
-  const handleFetch = useCallback(() => {
-    deviceDialogRef.current?.show()
-    history.push('dialog-fetch', () => deviceDialogRef.current?.close())
-  }, [history])
-
-  // Action: view pif.prop
-  const handleView = useCallback(async () => {
-    const pc = pifConfig
-    if (!pc) return
-    const propText = PROP.stringify(pc.config)
-    if (propText) {
-      propText.split('\n').forEach(line => terminal.output(line))
-      terminal.output('')
-    } else {
-      terminal.output('[!] ' + i18n.t('output_error_read_pif_prop'), true)
-    }
-  }, [terminal, pifConfig])
-
-  // Security patch toggle
-  const handleSecurityPatchToggle = useCallback(async (enabled: boolean) => {
-    try {
-      await Cli.toggleAutoSecurityPatch(enabled)
-      setSecurityPatch(prev => ({ ...prev, enabled }))
-      terminal.output(`[+] ${enabled ? i18n.t('output_enabled') : i18n.t('output_disabled')} auto security patch.`)
-    } catch { /* ignore */ }
-  }, [terminal])
-
-  // Script only toggle
-  const handleScriptOnlyToggle = useCallback(async (enabled: boolean) => {
-    try {
-      if (enabled) {
-        await file.createFile(SCRIPT_ONLY_FLAG)
-      } else {
-        await file.delete(SCRIPT_ONLY_FLAG)
+  const handleTerminalTaskComplete = useCallback(
+    async (task: TerminalTask) => {
+      if (task.kind === 'fetch-github' || task.kind === 'fetch-autopif') {
+        await Promise.all([refreshPifProp(), refreshSecurityPatch()])
       }
-      Cli.killGms()
-      const isEnabled = await file.exist(SCRIPT_ONLY_FLAG)
-      setScriptOnly(isEnabled)
-      terminal.setShellRunning(isEnabled)
-      terminal.output(`[+] ${isEnabled ? i18n.t('output_enabled') : i18n.t('output_disabled')} script only mode.`)
-    } catch { /* ignore */ }
-  }, [terminal])
+    },
+    [refreshPifProp, refreshSecurityPatch],
+  )
 
-  // Help button
-  const handleHelpClick = useCallback(() => {
-    helpDialogRef.current?.show()
-    history.push('dialog-help', () => helpDialogRef.current?.close())
-  }, [history])
+  const handleSaveLogs = useCallback(
+    async (lines: OutputLine[]) => {
+      const text = lines.map((l) => l.content).join('\n').trim()
+      if (!text) return
+      const filename = `pif_log_${new Date().toISOString().replace(/[:.]/g, '-')}.txt`
+      try {
+        const saved = await PifConfigService.exportTextFile(filename, text)
+        snackbar.show(i18n.t('snackbar_export_success', 'Exported {}', saved), true)
+      } catch {
+        snackbar.show(i18n.t('snackbar_export_failed', 'Failed to export {}', filename), false)
+      }
+    },
+    [snackbar],
+  )
 
-  const isDisabled = shellRunning
+  const logsAction: TerminalAction = {
+    label: t('terminal_save_log', 'Save log'),
+    icon: <Download slot="icon" />,
+    onClick: handleSaveLogs,
+  }
 
-  return (
-    <Layout header={<Header onHelpClick={handleHelpClick} />}>
-      <div className="w-full max-w-200 mx-auto landscape:flex-1 landscape:max-w-none landscape:mx-0 landscape:flex landscape:flex-col landscape:overflow-y-auto landscape:min-h-0">
-        <FilterGroup
-          key={translationRev}
-          onFetch={handleFetch}
-          onView={handleView}
-          securityPatch={securityPatch}
-          onSecurityPatchToggle={handleSecurityPatchToggle}
-          scriptOnly={scriptOnly}
-          onScriptOnlyToggle={handleScriptOnlyToggle}
-          disabled={isDisabled}
-        />
-        {/* SpoofConfig toggles */}
-        <div className="w-full max-w-200 landscape:max-w-none flex flex-col gap-0.5">
-          {spoofConfig.map((item, index) => (
-            <SwitchItem
-              className='bg-surface-container-high'
-              key={item.config}
-              index={index}
-              count={spoofConfig.length}
-              label={item.label}
-              playStore={item.playStore}
-              selected={!!configValues[item.config]}
-              disabled={isDisabled}
-              onChange={(value) => handleToggle(item.config, value)}
-            />
-          ))}
-        </div>
-        <div className='hidden landscape:block pb-4 shrink-0' />
-        <div className='hidden landscape:block pb-safe shrink-0' />
-      </div>
-      <TerminalView key={translationRev} terminal={terminal} />
-
-      {/* Dialogs */}
-      <FetchDialog
-        dialogRef={el => { deviceDialogRef.current = el }}
+  let page: React.ReactNode
+  if (route.name === 'global') {
+    page = (
+      <GlobalConfigPage
+        pifPropRaw={pifPropRaw}
+        onRefreshPifProp={refreshPifProp}
+        securityPatch={securityPatch}
+        onToggleSecurityPatch={handleToggleSecurityPatch}
         devices={devices}
         selectedDevice={selectedDevice}
-        error={deviceListError}
+        deviceListError={deviceListError}
         onDeviceSelect={setSelectedDevice}
-        updater={updater}
-        pifConfig={pifConfig}
-        terminal={terminal}
-        onConfigValuesChange={setConfigValues}
-        onDismiss={() => history.consume('dialog-fetch')}
+        onEnsureDevicesLoaded={ensureDevicesLoaded}
       />
-      <HelpDialog
-        dialogRef={el => { helpDialogRef.current = el }}
-        terminal={terminal}
-        onDismiss={() => history.consume('dialog-help')}
+    )
+  } else if (route.name === 'custom') {
+    page = (
+      <CustomConfigPage
+        userConfig={userConfig}
+        installedPkgSet={installedPkgSet}
+        onSaveUserConfig={handleSaveUserConfig}
+        onRefreshUserConfig={refreshUserConfig}
+        onResetUserConfig={handleResetUserConfig}
       />
-    </Layout>
+    )
+  } else if (route.name === 'terminal') {
+    page = (
+      <TerminalPage
+        title={route.title}
+        task={route.task}
+        action={route.task.kind === 'logs' ? logsAction : undefined}
+        onTaskComplete={handleTerminalTaskComplete}
+      />
+    )
+  } else {
+    page = (
+      <HomePage
+        moduleInfo={moduleInfo}
+        onRefreshModuleInfo={refreshModuleInfo}
+        scriptOnly={scriptOnly}
+        onToggleScriptOnly={handleToggleScriptOnly}
+      />
+    )
+  }
+
+  const transitionClass =
+    direction === 'forward'
+      ? 'page-enter-forward'
+      : direction === 'back'
+        ? 'page-enter-back'
+        : ''
+
+  return (
+    <div key={routeKey} className={`page-transition ${transitionClass}`}>
+      {page}
+    </div>
+  )
+}
+
+export default function App() {
+  return (
+    <SnackbarProvider>
+      <NavigationProvider>
+        <AppContent />
+      </NavigationProvider>
+    </SnackbarProvider>
   )
 }

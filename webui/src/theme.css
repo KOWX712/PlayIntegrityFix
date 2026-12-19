@@ -2,10 +2,14 @@
 @import url('https://mui.kernelsu.org/internal/colors.css');
 
 :root {
-  --top-inset: var(--window-inset-top, 0px);
-  --bottom-inset: var(--window-inset-bottom, 0px);
+  color-scheme: light dark;
+  --top-inset: var(--window-inset-top, var(--safe-area-inset-top, 0px));
+  --bottom-inset: var(--window-inset-bottom, var(--safe-area-inset-bottom, 0px));
+  --fab-height: 0px;
 
   --md-focus-ring-color: transparent;
+  --md-ref-typeface-brand: system-ui, -apple-system, Roboto, sans-serif;
+  --md-ref-typeface-plain: system-ui, -apple-system, Roboto, sans-serif;
 
   --md-sys-color-primary: var(--primary, #6750A4);
   --md-sys-color-on-primary: var(--onPrimary, #FFFFFF);
@@ -14,7 +18,7 @@
   --md-sys-color-secondary: var(--secondary, #625B71);
   --md-sys-color-on-secondary: var(--onSecondary, #FFFFFF);
   --md-sys-color-secondary-container: var(--secondaryContainer, #E8DEF8);
-  --md-sys-color-on-secondary-container: var(--on-secondaryContainer, #4A4458);
+  --md-sys-color-on-secondary-container: var(--onSecondaryContainer, #4A4458);
   --md-sys-color-tertiary: var(--tertiary, #7D5260);
   --md-sys-color-on-tertiary: var(--onTertiary, #FFFFFF);
   --md-sys-color-tertiary-container: var(--tertiaryContainer, #FFD8E4);

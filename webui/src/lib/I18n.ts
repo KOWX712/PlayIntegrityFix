@@ -1,3 +1,5 @@
+import { LOCAL_STORAGE_LANG_KEY } from '../constant'
+
 const rtlLang = [
   'ar',
   'fa',
@@ -14,33 +16,86 @@ interface TranslationMap {
   [key: string]: string
 }
 
+export interface I18nSnapshot {
+  rev: number
+  lang: string
+  savedLang: string
+  availableLangs: Record<string, string>
+  translations: TranslationMap
+}
+
 /**
- * I18n service class managing translations and language detection.
+ * I18n service class managing translations, system auto-detection, and manual language override.
  */
 export class I18n {
   private translations: TranslationMap = {}
   private baseTranslations: TranslationMap = {}
-  private availableLanguages: string[] = ['en']
+  private languagesMap: Record<string, string> = { en: 'English' }
   private listeners = new Set<() => void>()
+  private revision = 0
+  private snapshot: I18nSnapshot = {
+    rev: 0,
+    lang: 'en',
+    savedLang: 'system',
+    availableLangs: { en: 'English' },
+    translations: {},
+  }
 
   lang = 'en'
 
   constructor() {
-    (window as unknown as { loadTranslations: (lang?: string) => Promise<void> }).loadTranslations = this.loadTranslations.bind(this)
+    (window as unknown as { loadTranslations: (lang?: string) => Promise<void> }).loadTranslations =
+      this.loadTranslations.bind(this)
+    this.snapshot = this.buildSnapshot()
   }
 
-  subscribe(cb: () => void): () => void {
+  private buildSnapshot(): I18nSnapshot {
+    return {
+      rev: this.revision,
+      lang: this.lang,
+      savedLang: this.getSavedLanguage(),
+      availableLangs: { ...this.languagesMap },
+      translations: { ...this.translations },
+    }
+  }
+
+  subscribe = (cb: () => void): (() => void) => {
     this.listeners.add(cb)
     return () => this.listeners.delete(cb)
   }
 
+  getSnapshot = (): I18nSnapshot => this.snapshot
+
   private notify(): void {
+    this.revision += 1
+    this.snapshot = this.buildSnapshot()
     this.listeners.forEach(cb => cb())
   }
 
-  /**
-   * Parse XML translation file into a JavaScript object
-   */
+  getAvailableLanguages(): Record<string, string> {
+    return { ...this.languagesMap }
+  }
+
+  getSavedLanguage(): string {
+    try {
+      return localStorage.getItem(LOCAL_STORAGE_LANG_KEY) || 'system'
+    } catch {
+      return 'system'
+    }
+  }
+
+  async setLanguage(selection: string): Promise<void> {
+    try {
+      if (selection === 'system') {
+        localStorage.removeItem(LOCAL_STORAGE_LANG_KEY)
+      } else {
+        localStorage.setItem(LOCAL_STORAGE_LANG_KEY, selection)
+      }
+    } catch { /* ignore storage failure */ }
+
+    await this.loadTranslations(selection === 'system' ? undefined : selection)
+  }
+
   private parseTranslationsXML(xmlText: string): TranslationMap {
     const parser = new DOMParser()
     const xmlDoc = parser.parseFromString(xmlText, 'text/xml')
@@ -57,40 +112,43 @@ export class I18n {
     return translations
   }
 
-  /**
-   * Detect user's default language
-   */
-  private async detectUserLanguage(): Promise<string> {
-    const userLang = navigator.language || (navigator as { userLanguage?: string }).userLanguage || 'en'
-    const langCode = userLang.split('-')[0]
-
+  private async loadLanguageCatalog(): Promise<void> {
     try {
-      const availableResponse = await fetch('locales/languages.json')
-      const availableData = await availableResponse.json()
-      this.availableLanguages = Object.keys(availableData)
-
-      if (this.availableLanguages.includes(userLang)) return userLang
-      if (this.availableLanguages.includes(langCode)) return langCode
-      return 'en'
-    } catch {
-      return 'en'
-    }
+      const res = await fetch('./locales/languages.json')
+      const data = (await res.json()) as Record<string, string>
+      if (data && typeof data === 'object') {
+        this.languagesMap = data
+      }
+    } catch { /* keep default */ }
   }
 
-  /**
-   * Load translations dynamically based on the selected language
-   */
-  async loadTranslations(lang?: string): Promise<void> {
+  private detectSystemLanguage(): string {
+    const userLang = navigator.language || (navigator as { userLanguage?: string }).userLanguage || 'en'
+    const langCode = userLang.split('-')[0]
+    const codes = Object.keys(this.languagesMap)
+
+    if (codes.includes(userLang)) return userLang
+    if (codes.includes(langCode)) return langCode
+    return 'en'
+  }
+
+  async loadTranslations(explicitLang?: string): Promise<void> {
     try {
+      await this.loadLanguageCatalog()
+
       const baseResponse = await fetch('./locales/strings/en.xml')
       const baseXML = await baseResponse.text()
       this.baseTranslations = this.parseTranslationsXML(baseXML)
 
-      if (!lang) lang = await this.detectUserLanguage()
-      this.lang = lang
+      const saved = this.getSavedLanguage()
+      const resolved =
+        explicitLang ??
+        (saved !== 'system' && saved in this.languagesMap ? saved : this.detectSystemLanguage())
 
-      if (lang !== 'en') {
-        const response = await fetch(`locales/strings/${lang}.xml`)
+      this.lang = resolved
+
+      if (resolved !== 'en') {
+        const response = await fetch(`./locales/strings/${resolved}.xml`)
         const userXML = await response.text()
         const userTranslations = this.parseTranslationsXML(userXML)
         this.translations = { ...this.baseTranslations, ...userTranslations }
@@ -98,7 +156,7 @@ export class I18n {
         this.translations = { ...this.baseTranslations }
       }
 
-      const isRTL = rtlLang.includes(lang.split('-')[0])
+      const isRTL = rtlLang.includes(resolved.split('-')[0])
       document.documentElement.setAttribute('dir', isRTL ? 'rtl' : 'ltr')
     } catch {
       this.translations = { ...this.baseTranslations }
@@ -106,14 +164,6 @@ export class I18n {
     this.notify()
   }
 
-  /**
-   * Get a translated string by key with optional fallback and formatting.
-   * Formatting: translate key "count: {}" → t('count', null, 5) → "count: 5"
-   * @param {string} key - The key of the translation to get
-   * @param {string} fallback - The fallback translation to use if the key is not found
-   * @param {...(string | number)[]} args - Optional arguments to format the translation
-   * @returns {string} The translated string
-   */
   t(key: string, fallback?: string, ...args: (string | number)[]): string {
     let text = this.translations[key] ?? fallback ?? key
     for (const arg of args) {

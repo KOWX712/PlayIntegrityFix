@@ -1,136 +1,140 @@
-import { useRef, useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
+import type { MdDialog } from '@material/web/all'
 import { setupDialogAnimation } from '../../hooks/useDialogAnimation'
-import { i18n } from '../../lib/I18n'
+import { useI18n } from '../../hooks/useI18n'
+import { useNavigation } from '../../hooks/useNavigation'
 import { Cli } from '../../lib/Cli'
-import type { MdDialog } from '@material/web/dialog/dialog.js'
-import type { Terminal } from '../../lib/Terminal'
+import { PlayArrow } from '../Icon'
+import { useSnackbar } from '../Snackbar'
 
 interface HelpDialogProps {
-  dialogRef: (el: MdDialog | null) => void
-  terminal: Terminal
-  onDismiss?: () => void
+  open: boolean
+  onClose: () => void
 }
 
-export default function HelpDialog({ dialogRef, terminal, onDismiss }: HelpDialogProps) {
-  const localRef = useRef<MdDialog | null>(null)
-  const t = (key: string, fallback?: string, ...args: (string | number)[]) => i18n.t(key, fallback, ...args)
+const DIALOG_KEY = 'dialog-help'
+
+export default function HelpDialog({ open, onClose }: HelpDialogProps) {
+  const dialogRef = useRef<MdDialog | null>(null)
+  const { pushDialog, consumeDialog } = useNavigation()
+  const snackbar = useSnackbar()
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
 
   useEffect(() => {
-    if (localRef.current) setupDialogAnimation(localRef.current)
-  }, [])
-
-  const handleDialogClose = useCallback(() => {
-    onDismiss?.()
-  }, [onDismiss])
-
-  useEffect(() => {
-    const el = localRef.current
+    const el = dialogRef.current
     if (!el) return
-    el.addEventListener('close', handleDialogClose)
-    return () => el.removeEventListener('close', handleDialogClose)
-  }, [handleDialogClose])
+    setupDialogAnimation(el)
+    const handleClose = () => {
+      consumeDialog(DIALOG_KEY)
+    }
+    const handleClosed = () => {
+      onCloseRef.current()
+    }
+    el.addEventListener('close', handleClose)
+    el.addEventListener('closed', handleClosed)
+    return () => {
+      el.removeEventListener('close', handleClose)
+      el.removeEventListener('closed', handleClosed)
+      document.body.style.overflow = ''
+    }
+  }, [consumeDialog])
+
+  useEffect(() => {
+    const el = dialogRef.current
+    if (!el) return
+    if (open && !el.open) {
+      el.show()
+      pushDialog(DIALOG_KEY, () => el.close())
+    } else if (!open && el.open) {
+      el.close()
+    }
+  }, [open, pushDialog])
 
   const handleRomSignCheck = useCallback(async () => {
     const sig = await Cli.checkRomSignature()
     if (sig) {
-      terminal.output(sig)
+      snackbar.show(`ROM signature: ${sig}`, true, 4000)
     } else {
-      terminal.output('[!] Could not determine ROM signature', true)
+      snackbar.show('Could not determine ROM signature', false, 4000)
     }
-  }, [terminal])
+  }, [snackbar])
+
+  const { t } = useI18n()
 
   return (
     <md-dialog
       id="help-dialog"
-      ref={el => {
-        dialogRef(el as MdDialog | null)
-        localRef.current = el as MdDialog | null
-      }}
+      ref={dialogRef}
+      className="w-[calc(100%-32px)] max-w-200"
     >
-      <div slot="headline">{t('help_title', 'Help')}</div>
-      <form id="form" slot="content" method="dialog">
-        <div className="help-block mb-8">
-          <p className="help-subtitle text-[1.3em] my-0">Spoof Build</p>
-          <ul className="px-4">
+      <div slot="headline">{t('help_title', 'Documentation')}</div>
+      <form slot="content" method="dialog" className="text-sm leading-relaxed">
+        <div className="mb-6">
+          <p className="text-base font-medium my-0">{t('master_build', 'Spoof Build')}</p>
+          <ul className="px-4 my-1.5 text-on-surface-variant">
             <li>{t('help_spoof_build')}</li>
           </ul>
         </div>
-        <div className="help-block mb-8">
-          <p className="help-subtitle text-[1.3em] my-0">Spoof Props</p>
-          <ul className="px-4">
+        <div className="mb-6">
+          <p className="text-base font-medium my-0">{t('master_prop', 'Spoof Prop')}</p>
+          <ul className="px-4 my-1.5 text-on-surface-variant">
             <li>{t('help_spoof_props')}</li>
           </ul>
         </div>
-        <div className="help-block mb-8">
-          <p className="help-subtitle text-[1.3em] my-0">Spoof Provider</p>
-          <ul className="px-4">
+        <div className="mb-6">
+          <p className="text-base font-medium my-0">{t('master_provider', 'Spoof Provider')}</p>
+          <ul className="px-4 my-1.5 text-on-surface-variant">
             <li>{t('help_spoof_provider')}</li>
           </ul>
         </div>
-        <div className="help-block mb-8">
-          <p className="help-subtitle text-[1.3em] my-0">Spoof Signature</p>
-          <ul className="px-4">
+        <div className="mb-6">
+          <p className="text-base font-medium my-0">{t('master_signature', 'Spoof Signature')}</p>
+          <ul className="px-4 my-1.5 text-on-surface-variant">
             <li>{t('help_spoof_signature')}</li>
           </ul>
-          <div className="flex items-center p-2 rounded-lg bg-surface-dim text-on-surface-variant break-all">
-            <code>unzip -l /system/etc/security/otacerts.zip | grep -oE &quot;testkey|releasekey&quot;</code>
+          <div className="flex items-center gap-2 p-2.5 rounded-xl bg-surface-dim text-on-surface-variant break-all">
+            <code dir="ltr" className="text-xs text-left flex-1">
+              unzip -l /system/etc/security/otacerts.zip | grep -oE &quot;testkey|releasekey&quot;
+            </code>
             <md-outlined-icon-button
+              type="button"
               className="shrink-0!"
-              style={{
-                '--md-sys-shape-corner-full': '8px',
-              } as React.CSSProperties}
+              style={{ '--md-sys-shape-corner-full': '8px' } as React.CSSProperties}
               onClick={handleRomSignCheck}
             >
               <md-icon>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-                  <path d="M320-200v-560l440 280-440 280Z" />
-                </svg>
+                <PlayArrow />
               </md-icon>
             </md-outlined-icon-button>
           </div>
         </div>
-        <div className="help-block mb-8">
-          <p className="help-subtitle text-[1.3em] my-0">Spoof Sdk</p>
-          <ul className="px-4">
-            <li>{t('help_spoof_sdk')}</li>
-          </ul>
-        </div>
-        <div className="help-block mb-8">
-          <p className="help-subtitle text-[1.3em] my-0">Play Store?</p>
-          <ul className="px-4">
-            <li>{t('help_play_store')}</li>
-          </ul>
-        </div>
+
         <md-divider />
-        <br />
-        <div className="help-block mb-8">
-          <p className="help-subtitle text-[1.3em] my-0">{t('action_fetch', 'Fetch')}</p>
-          <ul className="px-4">
+
+        <div className="mt-6 mb-6">
+          <p className="text-base font-medium my-0">{t('action_fetch', 'Fetch')}</p>
+          <ul className="px-4 my-1.5 text-on-surface-variant">
             <li>{t('help_fetch_github')}</li>
             <li>{t('help_fetch_autopif')}</li>
           </ul>
         </div>
-        <div className="help-block mb-8">
-          <p className="help-subtitle text-[1.3em] my-0">{t('action_view', 'View')}</p>
-          <ul className="px-4">
-            <li>{t('help_view')}</li>
-          </ul>
-        </div>
-        <div className="help-block mb-8">
-          <p className="help-subtitle text-[1.3em] my-0">{t('action_auto_security_patch', 'Auto security patch')}</p>
-          <ul className="px-4">
+        <div className="mb-6">
+          <p className="text-base font-medium my-0">{t('action_auto_security_patch', 'Sync security patch')}</p>
+          <ul className="px-4 my-1.5 text-on-surface-variant">
             <li>{t('help_auto_security_patch')}</li>
+            <li>{t('help_auto_security_patch_note')}</li>
           </ul>
         </div>
-        <div className="help-block mb-8">
-          <p className="help-subtitle text-[1.3em] my-0">{t('action_script_only_mode', 'Script only mode')}</p>
-          <ul className="px-4">
+        <div className="mb-2">
+          <p className="text-base font-medium my-0">{t('action_script_only_mode', 'Script only mode')}</p>
+          <ul className="px-4 my-1.5 text-on-surface-variant">
             <li>{t('help_script_only_mode')}</li>
           </ul>
         </div>
       </form>
       <div slot="actions">
-        <md-text-button onClick={() => localRef.current?.close()}>
+        <md-text-button type="button" onClick={() => dialogRef.current?.close()}>
           {t('help_close', 'Close')}
         </md-text-button>
       </div>

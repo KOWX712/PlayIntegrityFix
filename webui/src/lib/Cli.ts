@@ -1,30 +1,86 @@
-import { exec, spawn, toast } from 'kernelsu-alt'
-import { MODDIR, PIF_PROP_CUSTOM_PATH, PIF_PROP_DEFAULT_PATH } from '../constant'
+import { exec, isKsuWebui, spawn, toast } from 'kernelsu-alt'
+import { MODDIR, PIF_CONFIG_PROP_PATH, PIF_PROP_PATH, SYNC_SECURITY_PATCH_FLAG } from '../constant'
+import type { ModuleInfo, ParsedModuleStatus } from '../types'
+import { file } from './file'
+import { parsePifPropMap } from './PifConfig'
+
+const ROOT_PATH = '/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin:$PATH'
+
+export interface SpawnHandle {
+  kill: () => Promise<void>
+}
+
+export function parseModuleStatus(description: string): ParsedModuleStatus {
+  const trimmed = description.trim()
+  if (/^\[[^\]]*Module is updated/i.test(trimmed)) {
+    return { kind: 'updated' }
+  }
+  if (/^\[[^\]]*Script-only mode/i.test(trimmed)) {
+    return { kind: 'script_only' }
+  }
+  if (/^\[[^\]]*Config not found/i.test(trimmed)) {
+    return { kind: 'no_config' }
+  }
+  if (/^\[[^\]]*Injection failed/i.test(trimmed)) {
+    return { kind: 'inject_failure' }
+  }
+  const injectedMatch = /^\[[^\]]*Working,\s*injected into (\d+) apps?/i.exec(trimmed)
+  if (injectedMatch) {
+    return { kind: 'working', injectedCount: Number.parseInt(injectedMatch[1], 10) }
+  }
+  if (/^\[[^\]]*Working/i.test(trimmed)) {
+    return { kind: 'working', injectedCount: 0 }
+  }
+  return { kind: 'inactive' }
+}
 
 export class Cli {
-  static killGms(): void {
-    spawn('kill', ['-9', '$(busybox pidof com.google.android.gms.unstable com.android.vending)'], {
-      env: { PATH: '$PATH:/data/adb/ap/bin:/data/adb/ksu/bin:/data/adb/magisk' },
-    })
+  static async loadModuleInfo(): Promise<ModuleInfo> {
+    let content = ''
+    try {
+      content = await file.read(`${MODDIR}/module.prop`)
+    } catch {
+      const { errno, stdout } = await exec(`cat ${MODDIR}/module.prop`)
+      if (errno === 0) content = stdout
+    }
+    const prop = parsePifPropMap(content)
+    const version = prop.version ?? ''
+    const versionCode = prop.versionCode ?? ''
+    const description = prop.description ?? ''
+    return {
+      version,
+      versionCode,
+      description,
+      status: parseModuleStatus(description),
+    }
   }
 
-  static async loadVersion(): Promise<string> {
-    const { errno, stdout } = await exec(`grep '^version=' ${MODDIR}/module.prop | cut -d'=' -f2`)
-    if (errno === 0) return stdout.trim()
-    return ''
-  }
-
-  static async checkPropDate(): Promise<string> {
-    const result = await exec(`
-      prop_date="$(grep "^SECURITY_PATCH=" ${PIF_PROP_CUSTOM_PATH} ${PIF_PROP_DEFAULT_PATH} 2>/dev/null | cut -d'=' -f2 | head -n 1)"
-      prop_epoch="$(busybox date -d "$prop_date" +%s)"
-      current_epoch="$(busybox date +%s)"
-      different="$(($current_epoch - $prop_epoch))"
-      if [ $different -gt 5184000 ]; then echo "outdated"; fi
-    `, { env: { PATH: '$PATH:/data/adb/ap/bin:/data/adb/ksu/bin:/data/adb/magisk' } },
-    )
-    if (result.stdout.includes('outdated')) return 'outdated'
-    return ''
+  /**
+   * Returns 'outdated' if active SECURITY_PATCH (from pif.config.prop override or pif.prop)
+   * is older than 60 days.
+   */
+  static async checkPropDate(): Promise<'outdated' | ''> {
+    try {
+      let patchDate = ''
+      if (await file.exist(PIF_CONFIG_PROP_PATH)) {
+        const cfgMap = parsePifPropMap(await file.read(PIF_CONFIG_PROP_PATH))
+        const override = cfgMap['BUILD.SECURITY_PATCH']
+        if (override && override.toLowerCase() !== 'false') {
+          patchDate = override
+        }
+      }
+      if (!patchDate && (await file.exist(PIF_PROP_PATH))) {
+        const propMap = parsePifPropMap(await file.read(PIF_PROP_PATH))
+        patchDate = propMap.SECURITY_PATCH ?? ''
+      }
+      if (!patchDate) return ''
+      const epochMs = Date.parse(patchDate)
+      if (Number.isNaN(epochMs)) return ''
+      const diffSec = (Date.now() - epochMs) / 1000
+      return diffSec > 5184000 ? 'outdated' : ''
+    } catch {
+      return ''
+    }
   }
 
   static async checkSELinux(): Promise<string> {
@@ -40,15 +96,83 @@ export class Cli {
   }
 
   static runSecurityPatch(): ReturnType<typeof exec> {
-    return exec(`sh ${MODDIR}/security_patch.sh`)
+    return exec(`sh ${MODDIR}/security_patch.sh`, { env: { PATH: ROOT_PATH }})
   }
 
   static runAutopifScript(opts?: { env?: Record<string, string> }) {
     return spawn('sh', [`${MODDIR}/autopif.sh`], opts)
   }
 
-  static runAutopifOta() {
-    return spawn('sh', [`${MODDIR}/autopif_ota.sh`])
+  static async crc32(path: string): Promise<string> {
+    const { errno, stdout } = await exec(`busybox crc32 "${path}"`, { env: { PATH: ROOT_PATH }})
+    if (errno !== 0) return ''
+    return stdout.trim().split(/\s+/)[0]?.toLowerCase() ?? ''
+  }
+
+  /**
+   * Non-blocking logcat stream filtered to tag `PIF`.
+   * Captures the exact `exec` PID so closing the Logs page cleanly kills only this logcat.
+   */
+  static spawnPifLogcat(
+    onLine: (line: string, isError?: boolean) => void,
+    onExit?: (code: number) => void,
+  ): SpawnHandle {
+    if (!isKsuWebui()) {
+      if (import.meta.env.DEV) {
+        onLine('12-19 18:00:00.101 V/PIF     ( 1001): verbose trace: loaded 2 targets')
+        onLine('12-19 18:00:00.205 D/PIF     ( 1001): companion: inotify watching /data/adb/modules_config/playintegrityfix')
+        onLine('12-19 18:00:01.012 I/PIF     ( 2450): spoofed Build & props for com.google.android.gms.unstable')
+        onLine('12-19 18:00:01.410 W/PIF     ( 2450): SECURITY_PATCH override active from pif.config.prop')
+        onLine('12-19 18:00:02.008 E/PIF     ( 2450): example error line (dev mock)')
+      } else {
+        onLine('[dev] logcat streaming requires KernelSU WebUI runtime.')
+      }
+      return { kill: async () => {} }
+    }
+
+    let childPid: number | null = null
+    let killed = false
+    let exited = false
+
+    const child = spawn('sh', ['-c', 'echo "__PIF_LOGCAT_PID__=$$"; exec logcat -v time -s PIF'])
+
+    child.stdout.on('data', (chunk: string) => {
+      if (killed) return
+      for (const line of chunk.split(/\r?\n/)) {
+        if (line.startsWith('__PIF_LOGCAT_PID__=')) {
+          const parsed = parseInt(line.slice('__PIF_LOGCAT_PID__='.length).trim(), 10)
+          if (!Number.isNaN(parsed) && parsed > 1) {
+            childPid = parsed
+            if (killed) {
+              exec(`kill -9 ${childPid}`).catch(() => {})
+            }
+          }
+          continue
+        }
+        onLine(line, false)
+      }
+    })
+
+    child.stderr.on('data', (chunk: string) => {
+      if (killed) return
+      for (const line of chunk.split(/\r?\n/)) {
+        if (line) onLine(line, true)
+      }
+    })
+
+    child.on('exit', (code: number) => {
+      exited = true
+      onExit?.(code)
+    })
+
+    return {
+      kill: async () => {
+        killed = true
+        if (!exited && childPid !== null) {
+          await exec(`kill -9 ${childPid}`).catch(() => {})
+        }
+      },
+    }
   }
 
   static openLink(url: string) {
@@ -63,9 +187,10 @@ export class Cli {
   }
 
   static async toggleAutoSecurityPatch(enable: boolean): Promise<void> {
-    await exec(`sh ${MODDIR}/security_patch.sh --${enable ? 'enable' : 'disable'}`, {
-      env: { PATH: '/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin:$PATH' },
-    })
+    if (enable) {
+      await file.createFile(SYNC_SECURITY_PATCH_FLAG)
+    } else {
+      await file.delete(SYNC_SECURITY_PATCH_FLAG)
+    }
   }
-
 }
