@@ -8,6 +8,12 @@ export const PIF_CONFIG_PROP_PATH = `${CONFIG_DIR}/pif.config.prop`
 export const SCRIPT_ONLY_FLAG = `${CONFIG_DIR}/script_only`
 export const SYNC_SECURITY_PATCH_FLAG = `${CONFIG_DIR}/sync_security_patch`
 
+export const SECURITY_PATCH_RUNTIMES = [
+  '/data/adb/modules/tricky_store',
+  '/data/adb/modules/oh_my_keymint',
+  '/data/adb/modules/teesim',
+] as const
+
 export const GITHUB_CDN = `https://fastly.jsdelivr.net/gh/${REPOSITORY}`
 export const GITHUB_RAW = `https://raw.githubusercontent.com/${REPOSITORY}`
 export const GITHUB_MIRROR = `https://gh.sevencdn.com/${GITHUB_RAW}`

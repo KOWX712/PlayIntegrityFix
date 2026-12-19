@@ -77,9 +77,7 @@ function AppContent() {
 
   const refreshSecurityPatch = useCallback(async () => {
     try {
-      const tsDir = await file.isDirectory('/data/adb/modules/tricky_store')
-      const tsDisabled = await file.exist('/data/adb/modules/tricky_store/disable')
-      const supported = tsDir && !tsDisabled
+      const supported = await Cli.hasSupportedSecurityPatchRuntime()
       const enabled = supported && (await file.exist(SYNC_SECURITY_PATCH_FLAG))
       setSecurityPatch({ supported, enabled })
       if (!supported) {

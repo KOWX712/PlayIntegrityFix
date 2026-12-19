@@ -1,5 +1,11 @@
 import { exec, isKsuWebui, spawn, toast } from 'kernelsu-alt'
-import { MODDIR, PIF_CONFIG_PROP_PATH, PIF_PROP_PATH, SYNC_SECURITY_PATCH_FLAG } from '../constant'
+import {
+  MODDIR,
+  PIF_CONFIG_PROP_PATH,
+  PIF_PROP_PATH,
+  SECURITY_PATCH_RUNTIMES,
+  SYNC_SECURITY_PATCH_FLAG,
+} from '../constant'
 import type { ModuleInfo, ParsedModuleStatus } from '../types'
 import { file } from './file'
 import { parsePifPropMap } from './PifConfig'
@@ -93,6 +99,19 @@ export class Cli {
     const { errno, stdout } = await exec('unzip -l /system/etc/security/otacerts.zip | grep -oE "testkey|releasekey"')
     if (errno !== 0) return ''
     return stdout.trim()
+  }
+
+  static async hasSupportedSecurityPatchRuntime(): Promise<boolean> {
+    const checks = await Promise.all(
+      SECURITY_PATCH_RUNTIMES.map(async (dir) => {
+        const [exists, disabled] = await Promise.all([
+          file.isDirectory(dir).catch(() => false),
+          file.exist(`${dir}/disable`).catch(() => false),
+        ])
+        return exists && !disabled
+      }),
+    )
+    return checks.some(Boolean)
   }
 
   static runSecurityPatch(): ReturnType<typeof exec> {

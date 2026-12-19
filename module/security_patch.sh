@@ -7,85 +7,86 @@ CONFIG_DIR="/data/adb/modules_config/playintegrityfix"
 AUTO_FLAG="$CONFIG_DIR/sync_security_patch"
 PIFPROP="$CONFIG_DIR/pif.prop"
 PIFCONFIG="$CONFIG_DIR/pif.config.prop"
+TAG="[AutoSecurityPatch]"
+
+# Supported TS runtime
+TS="/data/adb/modules/tricky_store"
+OMK="/data/adb/modules/oh_my_keymint"
+TEES="/data/adb/modules/teesim"
+
+if [ -d "$TS" ] && [ ! -e "$TS/disable" ]; then
+    RUNTIME="$TS"
+elif [ -d "$OMK" ] && [ ! -e "$OMK/disable" ]; then
+    RUNTIME="$OMK"
+elif [ -d "$TEES" ] && [ ! -e "$TEES/disable" ]; then
+    RUNTIME="$TEES"
+fi
 
 case "$1" in
     --enable) mkdir -p "$CONFIG_DIR"; touch "$AUTO_FLAG";;
-    --disable) rm -f "$AUTO_FLAG" "$MODDIR/system.prop"; exit;;
+    --disable) rm -f "$AUTO_FLAG"; exit;;
 esac
 
-if [ ! -f "$PIFPROP" ]; then
-    echo "! No pif.prop found, aborting..."
+log() {
+    echo "$TAG $@"
+}
+
+die() {
+    log "$@" >&2
     exit 1
-fi
+}
 
-TS_MODPROP="/data/adb/modules/tricky_store/module.prop"
+update_ts() {
+    local PATCH_DATE="$1"
+    local PATCH_LONG="$(printf '%s' "$PATCH_DATE" | tr -d '-')"
+    local PATCH_SHORT="$(printf '%.6s' "$PATCH_LONG")"
+    local PATCH_PATH="/data/adb/tricky_store/security_patch.txt"
 
-if [ -f "$TS_MODPROP" ]; then
-    # James Clef's TrickyStore fork (GitHub@qwq233/TrickyStore)
-    if grep -q "James" "/data/adb/modules/tricky_store/module.prop" && ! grep -q "beakthoven" "/data/adb/modules/tricky_store/module.prop"; then
-        FILE_NAME="devconfig.toml"
-    else # Official behaviour, supported since 158 version, no extra checking here
-        FILE_NAME="security_patch.txt"
-    fi
-else
-    echo "! Tricky Store not found, aborting..."
-    exit 1
-fi
-
-TARGET_FILE="/data/adb/tricky_store/$FILE_NAME"
-SECURITY_PATCH=""
-if [ -f "$PIFCONFIG" ]; then
-    CFG_PATCH="$(grep "^SECURITY_PATCH=" "$PIFCONFIG" | tail -n 1 | cut -d= -f2 | cut -d'#' -f1 | tr -d ' \t\r')"
-    if [ -n "$CFG_PATCH" ] && [ "$CFG_PATCH" != "false" ]; then
-        SECURITY_PATCH="$CFG_PATCH"
-    fi
-fi
-if [ -z "$SECURITY_PATCH" ]; then
-    SECURITY_PATCH="$(grep "^SECURITY_PATCH=" "$PIFPROP" | tail -n 1 | cut -d= -f2 | cut -d'#' -f1 | tr -d ' \t\r')"
-fi
-SHORT_PATCH="$(echo "$SECURITY_PATCH" | awk -F- '{print $1 $2}')"
-
-# Some device might need `system=prop` to get integrity so we keep the previous behaviour
-if [ -s "$TARGET_FILE" ] && grep -q "^system=prop" "$TARGET_FILE"; then
-    SYSTEM="prop"
-else
-    SYSTEM="$SHORT_PATCH"
-fi
-
-if [ "$FILE_NAME" = "security_patch.txt" ]; then
-    {
-        echo "system=$SYSTEM"
-        echo "boot=$SECURITY_PATCH"
-        echo "vendor=$SECURITY_PATCH"
-    } > "$TARGET_FILE"
-elif [ "$FILE_NAME" = "devconfig.toml" ]; then
-    if grep -q "^securityPatch" "$TARGET_FILE"; then
-        sed -i "s/^securityPatch .*/securityPatch = \"$SECURITY_PATCH\"/" "$TARGET_FILE"
+    log "TrickyStore detected"
+    if grep -q "^system=" "$PATCH_PATH" 2>/dev/null; then
+        sed -i "s|^system=.*|system=$PATCH_SHORT|" "$PATCH_PATH"
+    elif grep -q "^all=" "$PATCH_PATH" 2>/dev/null; then
+        sed -i "s|^all=.*|all=$PATCH_LONG|" "$PATCH_PATH"
     else
-        # This is no longer needed for newer version of qwq233 fork but keep it for compatibility
-        if ! grep -q "^\\[deviceProps\\]" "$TARGET_FILE"; then
-            echo "securityPatch = \"$SECURITY_PATCH\"" >> "$TARGET_FILE"
-        else
-            sed -i "s/^\[deviceProps\]/securityPatch = \"$SECURITY_PATCH\"\n&/" "$TARGET_FILE"
-        fi
+        echo "system=$PATCH_SHORT" >> "$PATCH_PATH"
     fi
-fi
+    log "Security patch updated in $PATCH_PATH"
+}
 
-cat << EOF > $MODDIR/system.prop
-ro.build.version.security_patch=$SECURITY_PATCH
-ro.vendor.build.security_patch=$SECURITY_PATCH
-EOF
+update_tees() {
+    local PATCH_DATE="$1"
+    local PATCH_SHORT="$(printf '%.7s' "$PATCH_DATE")"
+    local PATCH_PATH="/data/adb/teesim/config.json"
 
-PROPS="ro.build.version.security_patch ro.vendor.build.security_patch"
+    if [ -f "$PATCH_PATH" ] && grep -q '"system"[[:space:]]*:' "$PATCH_PATH"; then
+        sed -i "s|\"system\"[[:space:]]*:[[:space:]]*\"[^\"]*\"|\"system\": \"$PATCH_SHORT\"|g" "$PATCH_PATH"
+        log "Security patch updated in $PATCH_PATH"
+    else
+        die "Error: No configurable security patch found in $PATCH_PATH."
+    fi
+}
 
-if resetprop --help | grep -q "compact" 2>&1; then
-    for PROP in $PROPS; do
-        resetprop -n "$PROP" "$SECURITY_PATCH"
-    done
-    resetprop -c >/dev/null 2>&1 || true
-elif resetprop --help | grep -q "rebuild" 2>&1; then
-    for PROP in $PROPS; do
-        resetprop -n "$PROP" "$SECURITY_PATCH"
-        resetprop -c $(resetprop -Z "$PROP") >/dev/null 2>&1 || true
-    done
-fi
+update_omk() {
+    local PATCH_DATE="$1"
+    local PATCH_PATH="/data/misc/keystore/omk/config.toml"
+
+    echo "- OhMyKeymint detected"
+    if [ -f "$PATCH_PATH" ] && grep -q "^os_patchlevel" "$PATCH_PATH"; then
+        sed -i "s|^os_patchlevel.*|os_patchlevel = \"$PATCH_DATE\"|g" "$PATCH_PATH"
+        log "Security patch updated in $PATCH_PATH"
+    else
+        die "Error: No configurable security patch found in $PATCH_PATH."
+    fi
+}
+
+SECURITY_PATCH="$(grep "^BUILD\.SECURITY_PATCH=" "$PIFCONFIG" 2>/dev/null | tail -n 1 | cut -d '=' -f 2 || true)"
+[ "$SECURITY_PATCH" = "false" ] && SECURITY_PATCH=""
+[ -z "$SECURITY_PATCH" ] && SECURITY_PATCH="$(grep "^SECURITY_PATCH=" "$PIFPROP" 2>/dev/null | tail -n 1 | cut -d '=' -f 2 || true)"
+[ -z "$SECURITY_PATCH" ] && die "Error: No security patch found."
+
+case "$RUNTIME" in
+    "$TS") update_ts "$SECURITY_PATCH";;
+    "$OMK") update_omk "$SECURITY_PATCH";;
+    "$TEES") update_tees "$SECURITY_PATCH";;
+    *) die "Error: No supported runtime found.";;
+esac

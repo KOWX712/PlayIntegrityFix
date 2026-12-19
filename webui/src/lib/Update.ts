@@ -61,14 +61,12 @@ export class UpdateService {
       write(`- new pif.prop saved to ${PIF_PROP_PATH}`)
       write('')
 
-      // Sync security patch if TrickyStore is active and sync_security_patch flag is enabled
-      const TS_DIR = '/data/adb/modules/tricky_store'
-      const [tsDir, tsDisabled, autoPatch] = await Promise.all([
-        file.isDirectory(TS_DIR).catch(() => false),
-        file.exist(`${TS_DIR}/disable`).catch(() => false),
+      // Sync security patch if a supported runtime is active and sync_security_patch flag is enabled
+      const [supported, autoPatch] = await Promise.all([
+        Cli.hasSupportedSecurityPatchRuntime(),
         file.exist(SYNC_SECURITY_PATCH_FLAG).catch(() => false),
       ])
-      if (tsDir && !tsDisabled && autoPatch) {
+      if (supported && autoPatch) {
         const res = await Cli.runSecurityPatch()
         if (res.stdout.trim()) {
           res.stdout.trim().split('\n').forEach((l) => write(l))
