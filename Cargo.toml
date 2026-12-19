@@ -1,0 +1,11 @@
+[workspace]
+members = ["zygisk", "xtask"]
+resolver = "3"
+
+[profile.release]
+panic = "abort"
+lto = "fat"
+opt-level = "z"
+strip = true
+codegen-units = 1
+overflow-checks = false

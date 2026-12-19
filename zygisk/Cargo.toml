@@ -1,0 +1,28 @@
+[package]
+name = "pif-zygisk"
+version = "0.5.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "PlayIntegrityFix Zygisk native backend in Rust"
+
+[lib]
+name = "zygisk"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+verbose-log = []
+
+[dependencies]
+anyhow = { version = "1.0", default-features = false }
+jni = { version = "0.22", default-features = false }
+libc = "0.2"
+log = { version = "0.4", default-features = false }
+rustix = { version = "1.1", default-features = false, features = [
+    "std",
+    "mm",
+    "event",
+    "fs",
+    "process",
+] }
+zygisk-api = { git = "https://github.com/Seyud/zygisk-api-rs.git" }

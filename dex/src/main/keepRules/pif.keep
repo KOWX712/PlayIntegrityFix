@@ -1,0 +1,15 @@
+-dontobfuscate
+-dontwarn *
+-keep class es.chiteroman.playintegrityfix.EntryPoint {
+    public <methods>;
+}
+-keep class es.chiteroman.playintegrityfix.CustomKeyStoreSpi {
+    public <init>();
+}
+-keep class es.chiteroman.playintegrityfix.CustomProvider {
+    public <init>(java.security.Provider);
+}
+-keep class es.chiteroman.playintegrityfix.CustomPackageInfoCreator {
+    public <methods>;
+}
+-keep class org.lsposed.hiddenapibypass.** { *; }

@@ -5,29 +5,52 @@ on:
     branches: inject_rs
     paths-ignore:
       - '**.md'
+      - 'update.json'
   pull_request:
     branches: inject_rs
     paths-ignore:
       - '**.md'
+      - 'update.json'
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      version_code: ${{ steps.meta.outputs.version_code }}
+      release_zip_name: ${{ steps.meta.outputs.release_zip_name }}
+      log_zip_name: ${{ steps.meta.outputs.log_zip_name }}
 
     steps:
     - name: Check out
       uses: actions/checkout@v7
       with:
-        submodules: 'recursive'
-        fetch-depth: 1
-        ref: inject_rs
+        fetch-depth: 0
+        fetch-tags: true
 
     - name: Set up JDK
       uses: actions/setup-java@v6
       with:
         distribution: 'temurin'
         java-version: 21
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v5
+
+    - name: Set up Rust
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+        components: clippy
+
+    - name: Rust cache
+      uses: Swatinem/rust-cache@v2
+
+    - name: Install cargo-ndk
+      uses: taiki-e/install-action@v2
+      with:
+        tool: cargo-ndk
 
     - name: Setup pnpm
       uses: pnpm/action-setup@v6
@@ -41,26 +64,43 @@ jobs:
         cache: 'pnpm'
         cache-dependency-path: webui/pnpm-lock.yaml
 
-    - name: Build WebUI
-      run: |
-        cd webui
-        pnpm install --frozen-lockfile
-        pnpm run build
-
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
-    - name: Build with Gradle
-      run: ./gradlew assembleRelease
-
-    - name: Setup variables
+    - name: Test & lint Rust
       run: |
-        VERSION=$(jq -r '.version' update.json)
-        echo "VERSION=$VERSION" >> $GITHUB_ENV
+        cargo xtask test
+        cargo xtask test --log
+        cargo xtask lint
+        cargo xtask lint --log
 
-    - name: Upload CI module zip as artifact zip
+    - name: Build module (release & release-log)
+      run: cargo xtask build --all
+
+    - name: Collect build metadata
+      id: meta
+      run: |
+        RELEASE_ZIP=$(find out -maxdepth 1 -name 'PlayIntegrityFix_*.zip' ! -name '*-log.zip' | head -n 1)
+        LOG_ZIP=$(find out -maxdepth 1 -name 'PlayIntegrityFix_*-log.zip' | head -n 1)
+        VERSION=$(unzip -p "$RELEASE_ZIP" module.prop | grep '^version=' | cut -d'=' -f2)
+        VERSION_CODE=$(unzip -p "$RELEASE_ZIP" module.prop | grep '^versionCode=' | cut -d'=' -f2)
+        {
+          echo "version=$VERSION"
+          echo "version_code=$VERSION_CODE"
+          echo "release_zip=$RELEASE_ZIP"
+          echo "log_zip=$LOG_ZIP"
+          echo "release_zip_name=$(basename "$RELEASE_ZIP")"
+          echo "log_zip_name=$(basename "$LOG_ZIP")"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Upload release module zip
       uses: actions/upload-artifact@v7
       with:
-        name: PlayIntegrityFix_${{ env.VERSION }}-inject-rs_${{ github.run_number }}
-        path: 'module/*'
-        compression-level: 9
+        path: ${{ steps.meta.outputs.release_zip }}
+        archive: false
+
+    - name: Upload release-log module zip
+      uses: actions/upload-artifact@v7
+      with:
+        path: ${{ steps.meta.outputs.log_zip }}
+        archive: false

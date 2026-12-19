@@ -1,0 +1,39 @@
+PlayIntegrityFix
+Copyright (c) 2023-2026 chiteroman, KOWX712
+
+PlayIntegrityFix is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+PlayIntegrityFix is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with PlayIntegrityFix. If not, see <https://www.gnu.org/licenses/>.
+
+---
+
+Third-party notices and attributions:
+
+1. Device Faker (https://github.com/Seyud/device_faker)
+   Copyright (c) 2025-2026 Seyud
+   Licensed under GPL-3.0-or-later.
+   The per-process COW private property clone architecture, bionic backend
+   discovery concepts, anonymous VMA naming, unreadable-context synthesis,
+   and pidfd+epoll process monitoring patterns are adapted and extended
+   (including multi-ABI arm64-v8a / armeabi-v7a / x86_64 and Android 8-17
+   support) from Device Faker.
+
+2. resetprop-rs / ksu_props (https://github.com/KernelSU2/ksu_props)
+   Property area binary layout and Android property_contexts / property_info
+   routing semantics are referenced from AOSP bionic and ksu_props.
+
+3. zygisk-api-rs (https://github.com/Seyud/zygisk-api-rs)
+   Copyright (c) Paskal Sitepu
+   Licensed under 0BSD.
+
+4. LSPosed AndroidHiddenApiBypass (https://github.com/LSPosed/AndroidHiddenApiBypass)
+   Licensed under Apache-2.0.

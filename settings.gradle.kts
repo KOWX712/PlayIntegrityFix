@@ -23,4 +23,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "PlayIntegrityFix"
-include(":zygisk")
+include(":dex")

@@ -25,6 +25,7 @@ import java.util.Map;
 
 public final class EntryPoint {
     public static final String TAG = "PIF";
+    private static volatile boolean verboseLog = false;
     private static final Map<Field, String> map = new HashMap<>();
     private static final String signatureData = """
             MIIFyTCCA7GgAwIBAgIVALyxxl+zDS9SL68SzOr48309eAZyMA0GCSqGSIb3DQEBCwUAMHQxCzAJ
@@ -56,6 +57,18 @@ public final class EntryPoint {
             F7Xt
             """;
 
+    private static void logInfo(String msg) {
+        if (verboseLog) {
+            Log.i(TAG, msg);
+        }
+    }
+
+    private static void logDebug(String msg) {
+        if (verboseLog) {
+            Log.d(TAG, msg);
+        }
+    }
+
     @SuppressLint("DiscouragedPrivateApi")
     private static void spoofProvider() {
         try {
@@ -73,6 +86,10 @@ public final class EntryPoint {
         }
 
         Provider provider = Security.getProvider("AndroidKeyStore");
+        if (provider == null) {
+            Log.e(TAG, "AndroidKeyStore provider not found!");
+            return;
+        }
 
         Provider customProvider = new CustomProvider(provider);
 
@@ -129,7 +146,7 @@ public final class EntryPoint {
                     }
                 }
             } catch (NoSuchFieldException e) {
-                Log.d(TAG, "Parcel sPairedCreators not found: " + e);
+                logDebug("Parcel sPairedCreators not found: " + e);
             } catch (Exception e) {
                 Log.e(TAG, "Couldn't clear Parcel sPairedCreators: " + e);
             }
@@ -151,37 +168,46 @@ public final class EntryPoint {
     }
 
     private static Field getBuildField(String name) {
-        Field field;
         try {
-            field = Build.class.getField(name);
+            return Build.class.getField(name);
         } catch (NoSuchFieldException e) {
             try {
-                field = Build.VERSION.class.getField(name);
+                return Build.VERSION.class.getField(name);
             } catch (NoSuchFieldException ex) {
                 return null;
             }
         }
-        return field;
     }
 
-    public static void init(String json, boolean spoofProvider, boolean spoofSignature, boolean spoofBuild) {
+    public static void init(
+            String json,
+            boolean spoofProvider,
+            boolean spoofSignature,
+            boolean spoofBuild,
+            boolean verbose
+    ) {
+        verboseLog = verbose;
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             HiddenApiBypass.addHiddenApiExemptions("");
         }
+
         if (spoofProvider) {
             spoofProvider();
+            logInfo("Spoofed AndroidKeyStore provider");
         } else {
-            Log.i(TAG, "Don't spoof Provider");
+            logInfo("Don't spoof Provider");
         }
 
         if (spoofSignature) {
             spoofSignature();
+            logInfo("Spoofed android signature");
         } else {
-            Log.i(TAG, "Don't spoof signature");
+            logInfo("Don't spoof signature");
         }
 
         if (!spoofBuild) {
-            Log.i(TAG, "Don't spoof build");
+            logInfo("Don't spoof build in EntryPoint");
             return;
         }
 
@@ -203,9 +229,7 @@ public final class EntryPoint {
             if (field == null) return;
             try {
                 String value = jsonObject.getString(key);
-                if (value.isBlank()) {
-                    Log.w(TAG, "Field '" + key + "' have an empty value!");
-                } else {
+                if (!value.trim().isEmpty()) {
                     map.put(field, value);
                 }
             } catch (Throwable t) {
@@ -213,8 +237,7 @@ public final class EntryPoint {
             }
         });
 
-        Log.i(TAG, "Parsed " + map.size() + " fields from JSON");
-
+        logInfo("Parsed " + map.size() + " fields in EntryPoint");
         spoofFields();
     }
 
@@ -222,14 +245,22 @@ public final class EntryPoint {
         map.forEach((field, value) -> {
             try {
                 field.setAccessible(true);
-                String oldValue = (String) field.get(null);
-                if (value.equals(oldValue)) {
-                    field.setAccessible(false);
-                    return;
+                Class<?> type = field.getType();
+                if (type == String.class) {
+                    String oldValue = (String) field.get(null);
+                    if (!value.equals(oldValue)) {
+                        field.set(null, value);
+                        logInfo("Set '" + field.getName() + "' to '" + value + "'");
+                    }
+                } else if (type == int.class) {
+                    int newVal = Integer.parseInt(value);
+                    int oldVal = field.getInt(null);
+                    if (newVal != oldVal) {
+                        field.setInt(null, newVal);
+                        logInfo("Set '" + field.getName() + "' to " + newVal);
+                    }
                 }
-                field.set(null, value);
                 field.setAccessible(false);
-                Log.i(TAG, "Set '" + field.getName() + "' to '" + value + "'");
             } catch (Throwable t) {
                 Log.e(TAG, "spoofFields", t);
             }

@@ -48,3 +48,4 @@ You will need root and Zygisk. Enable Magisk's built-in Zygisk or use [ZygiskNex
 - [kdrag0n](https://github.com/kdrag0n/safetynet-fix) & [Displax](https://github.com/Displax/safetynet-fix) for the original idea.
 - This project is forked from the official chiteroman's PIF repo.
 - [osm0sis](https://github.com/osm0sis) for his original [autopif2.sh](https://github.com/osm0sis/PlayIntegrityFork/blob/main/module/autopif2.sh) script, and [backslashxx](https://github.com/backslashxx) & [KOWX712](https://github.com/KOWX712) for improving it ([action.sh](https://github.com/chiteroman/PlayIntegrityFix/blob/main/module/action.sh)).
+- [Seyud](https://github.com/Seyud/device_faker) for the Device Faker backend.
